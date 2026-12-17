@@ -3,6 +3,7 @@
 #include <hb-ot.h>
 
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 
