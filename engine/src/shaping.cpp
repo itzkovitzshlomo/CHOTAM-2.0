@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <limits>
+#include <vector>
 #include <memory>
 #include <stdexcept>
 
@@ -46,12 +47,19 @@ ShapedRun TextShaper::shape(std::u32string_view text, hb_font_t* font,
     const int scale = static_cast<int>(std::lround(font_size_pt * 64.0));
     hb_font_set_scale(scaled_font.get(), scale, scale);
 
+    std::vector<std::uint32_t> codepoints;
+    codepoints.reserve(text.size());
+    for (const char32_t value : text) {
+        if (value > 0x10FFFF || (value >= 0xD800 && value <= 0xDFFF))
+            throw std::invalid_argument("Text contains an invalid Unicode scalar value.");
+        codepoints.push_back(static_cast<std::uint32_t>(value));
+    }
+
     hb_buffer_set_direction(buffer.get(), to_hb_direction(direction));
     hb_buffer_set_language(buffer.get(),
         hb_language_from_string(language.data(), static_cast<int>(language.size())));
-    hb_buffer_add_utf32(buffer.get(),
-        reinterpret_cast<const std::uint32_t*>(text.data()),
-        static_cast<int>(text.size()), 0, static_cast<int>(text.size()));
+    hb_buffer_add_utf32(buffer.get(), codepoints.data(),
+        static_cast<int>(codepoints.size()), 0, static_cast<int>(codepoints.size()));
     hb_buffer_guess_segment_properties(buffer.get());
 
     hb_shape(scaled_font.get(), buffer.get(), nullptr, 0);
