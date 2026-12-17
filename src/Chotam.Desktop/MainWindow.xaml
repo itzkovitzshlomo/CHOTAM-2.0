@@ -168,20 +168,7 @@
                         <Border Grid.Column="1" Grid.Row="1" Width="500" Height="690" Background="#FFFDFCF8" BorderBrush="#FF171717" BorderThickness="1" Margin="35"
                                 Effect="{DynamicResource {x:Static SystemParameters.DropShadowKey}}">
                             <Grid>
-                                <Grid x:Name="PageContent" Margin="52,55">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="בס״ד" Foreground="#FF555555" HorizontalAlignment="Right" FontSize="10" FlowDirection="RightToLeft" />
-                                    <StackPanel Grid.Row="1" Margin="0,38,0,0">
-                                        <TextBlock Text="כותרת לדוגמה" Foreground="#FF222222" FontFamily="Frank Ruhl Libre" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" FlowDirection="RightToLeft" Margin="0,0,0,20" />
-                                        <TextBlock Text="זהו משטח העבודה של CHOTAM. כעת אפשר לבחור בכלי מסגרת טקסט, לגרור על העמוד וליצור מסגרת שאפשר להקליד בה." 
-                                                   Foreground="#FF333333" FontFamily="Frank Ruhl Libre" FontSize="15" TextAlignment="Justify" FlowDirection="RightToLeft" TextWrapping="Wrap" LineHeight="25" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Row="2" Text="1" Foreground="#FF555555" HorizontalAlignment="Center" FontSize="10" />
-                                </Grid>
+                                
                                 <Canvas x:Name="PageCanvas" Background="Transparent" ClipToBounds="True"
                                         MouseLeftButtonDown="PageCanvas_MouseLeftButtonDown"
                                         MouseMove="PageCanvas_MouseMove"
