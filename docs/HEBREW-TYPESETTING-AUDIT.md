@@ -9,12 +9,15 @@ remaining verification work.
 
 ## Confirmed Hebrew-aware behavior
 
-1. **Paragraph direction and bidi.** The main composer supports RTL, Arabic and bidi,
-   but the World-Ready paragraph composer setting matters: the parity document states
-   that an IDML paragraph with no Composer setting (including [No paragraph style])
-   imports with World-Ready off, so Hebrew/Arabic text in that paragraph may be set
-   left-to-right. CHOTAM must set and preserve the correct composer/direction in its
-   Hebrew templates rather than assume RTL is automatically enabled for every story.
+1. **Paragraph direction and bidi.** The main composer supports RTL, Arabic and bidi.
+   The resolved `ParaProps` defaults in `crates/doc/src/attrs/para_attrs.rs` set
+   `world_ready = true`, but paragraph `direction` defaults to `LeftToRight`; these are
+   separate settings. In addition, the typography-parity document reports that an IDML
+   paragraph with no Composer setting (including `[No paragraph style]`) imports with
+   World-Ready off. Thus the model's fresh-paragraph default does not guarantee correct
+   direction or correct behavior after IDML import. CHOTAM Hebrew templates must set
+   `direction = RightToLeft`, explicitly preserve World-Ready composition, and test
+   import/export round trips instead of relying on defaults.
    The composition and font layers retain logical text and resolve visual line ordering
    rather than destructively reversing Hebrew strings.
 2. **Mixed Hebrew/Latin text.** The Arabic/RTL typography documentation explicitly
