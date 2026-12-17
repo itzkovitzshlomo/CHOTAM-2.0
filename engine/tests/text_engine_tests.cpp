@@ -2,6 +2,7 @@
 #include "chotam/shaping.hpp"
 
 #include <cstdlib>
+#include <algorithm>
 #include <filesystem>
 #include <stdexcept>
 
@@ -51,6 +52,20 @@ void test_line_break_opportunities() {
     expect(!result.line_breaks_codepoint.empty(), "ICU returns line-break opportunities");
     expect(result.line_breaks_codepoint.back() <= 19,
            "line-break offsets remain within the original codepoint range");
+}
+
+void test_supplementary_unicode_offsets() {
+    const std::u32string text = U"😀 שלום עולם";
+    const auto result = chotam::TextAnalyzer::analyze(text,
+        {chotam::TextDirection::Auto, "he"});
+    expect(!result.visual_runs.empty(), "text after a supplementary character is analyzed");
+    for (const auto& run : result.visual_runs) {
+        expect(run.start_codepoint + run.length_codepoints <= text.size(),
+               "BiDi offsets after a surrogate pair remain in UTF-32 codepoint units");
+    }
+    expect(std::find(result.line_breaks_codepoint.begin(),
+                     result.line_breaks_codepoint.end(), 2U) != result.line_breaks_codepoint.end(),
+           "line-break mapping counts a supplementary character as one codepoint");
 }
 
 void test_invalid_unicode_is_rejected() {
@@ -110,6 +125,7 @@ int main() {
     test_combining_marks_keep_codepoint_mapping();
     test_empty_text();
     test_line_break_opportunities();
+    test_supplementary_unicode_offsets();
     test_invalid_unicode_is_rejected();
     test_harfbuzz_shapes_hebrew_when_font_is_available();
     test_shaper_rejects_missing_font();
