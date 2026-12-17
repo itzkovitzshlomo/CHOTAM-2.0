@@ -165,11 +165,11 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Border Grid.Column="1" Grid.Row="1" Width="500" Height="690" Background="#FFFDFCF8" BorderBrush="#FF171717" BorderThickness="1" Margin="35"
+                        <Border x:Name="PageSurface" Grid.Column="1" Grid.Row="1" Width="642.52" Height="907.09" Background="#FFFDFCF8" BorderBrush="#FF171717" BorderThickness="1" Margin="35"
                                 Effect="{DynamicResource {x:Static SystemParameters.DropShadowKey}}">
                             <Grid>
                                 
-                                <Canvas x:Name="PageCanvas" Background="Transparent" ClipToBounds="True"
+                                <Canvas x:Name="PageCanvas" Width="642.52" Height="907.09" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent" ClipToBounds="True"
                                         MouseLeftButtonDown="PageCanvas_MouseLeftButtonDown"
                                         MouseMove="PageCanvas_MouseMove"
                                         MouseLeftButtonUp="PageCanvas_MouseLeftButtonUp" />
