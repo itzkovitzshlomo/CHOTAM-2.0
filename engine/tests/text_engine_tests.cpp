@@ -21,6 +21,11 @@ void test_hebrew_bidi_run() {
     const auto result = chotam::TextAnalyzer::analyze(U"שלום עולם",
         {chotam::TextDirection::Auto, "he"});
     expect(!result.visual_runs.empty(), "Hebrew text produces a BiDi run");
+    if (!result.visual_runs.empty() && result.visual_runs.front().direction != chotam::TextDirection::RightToLeft) {
+        std::cerr << "DEBUG Hebrew direction=" << static_cast<int>(result.visual_runs.front().direction)
+                  << " start=" << result.visual_runs.front().start_codepoint
+                  << " length=" << result.visual_runs.front().length_codepoints << '\\n';
+    }
     expect(result.visual_runs.front().direction == chotam::TextDirection::RightToLeft,
            "Hebrew paragraph is detected as right-to-left");
 }
@@ -35,6 +40,11 @@ void test_mixed_direction_runs() {
         has_ltr |= run.direction == chotam::TextDirection::LeftToRight;
         expect(run.length_codepoints > 0, "BiDi run has a non-empty codepoint range");
     }
+    if (!has_rtl || !has_ltr) {
+        for (const auto& run : result.visual_runs)
+            std::cerr << "DEBUG mixed direction=" << static_cast<int>(run.direction)
+                      << " start=" << run.start_codepoint << " length=" << run.length_codepoints << '\\n';
+    }
     expect(has_rtl && has_ltr, "mixed Hebrew and Latin text produces both directions");
 }
 
@@ -42,15 +52,20 @@ void test_combining_marks_keep_codepoint_mapping() {
     const auto result = chotam::TextAnalyzer::analyze(U"שָׁלוֹם",
         {chotam::TextDirection::Auto, "he"});
     expect(!result.visual_runs.empty(), "vocalized Hebrew is analyzed");
-    for (const auto& run : result.visual_runs)
+    for (const auto& run : result.visual_runs) {
+        if (run.start_codepoint + run.length_codepoints > 7)
+            std::cerr << "DEBUG vocalized range start=" << run.start_codepoint << " length=" << run.length_codepoints << '\\n';
         expect(run.start_codepoint + run.length_codepoints <= 7,
                "UTF-16 offsets map back to valid UTF-32 codepoint ranges");
+    }
 }
 
 void test_line_break_opportunities() {
     const auto result = chotam::TextAnalyzer::analyze(U"שלום עולם. עוד שורה",
         {chotam::TextDirection::Auto, "he"});
     expect(!result.line_breaks_codepoint.empty(), "ICU returns line-break opportunities");
+    if (result.line_breaks_codepoint.back() > 19)
+        std::cerr << "DEBUG last line break=" << result.line_breaks_codepoint.back() << '\\n';
     expect(result.line_breaks_codepoint.back() <= 19,
            "line-break offsets remain within the original codepoint range");
 }
@@ -63,6 +78,11 @@ void test_supplementary_unicode_offsets() {
     for (const auto& run : result.visual_runs) {
         expect(run.start_codepoint + run.length_codepoints <= text.size(),
                "BiDi offsets after a surrogate pair remain in UTF-32 codepoint units");
+    }
+    if (std::find(result.line_breaks_codepoint.begin(), result.line_breaks_codepoint.end(), 2U) == result.line_breaks_codepoint.end()) {
+        std::cerr << "DEBUG emoji line breaks:";
+        for (const auto boundary : result.line_breaks_codepoint) std::cerr << " " << boundary;
+        std::cerr << '\\n';
     }
     expect(std::find(result.line_breaks_codepoint.begin(),
                      result.line_breaks_codepoint.end(), 2U) != result.line_breaks_codepoint.end(),
