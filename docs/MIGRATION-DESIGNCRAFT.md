@@ -1,6 +1,6 @@
 # CHOTAM migration: DesignCraft Rust baseline
 
-Status: Stage 1 — upstream pinned; application migration not yet complete.
+Status: Stage 1 complete; Stage 1.1 source audit documented; standalone application migration not yet complete.
 
 ## Decision
 
@@ -21,29 +21,50 @@ The target is a Windows desktop application named CHOTAM, written in Rust. Desig
 is the starting codebase, not the product identity. The final application must use
 CHOTAM branding and its own application metadata, icons, UI labels, defaults, and
 document templates. ArtCraft/DesignCraft trademarks and brand assets must not be
-used as CHOTAM branding.
+used as CHOTAM branding. The upstream brand license expressly prohibits using its
+marks in a fork or modified product; plain-text attribution to DesignCraft is allowed.
 
 The operator confirms that the selected DesignCraft baseline supports Hebrew
-typesetting for holy books. Preserve that capability and treat it as a core product
-requirement. During integration, add repeatable regression fixtures for Hebrew RTL,
-vocalized text, mixed Hebrew/Latin, multi-column layouts, and the relevant holy-book
-page structures. Do not regress the upstream behavior while adapting the product.
+typesetting for holy books. The source audit now confirms real Hebrew-aware behavior
+in the text engine, including paragraph direction, bidi handling, mixed Hebrew/Latin
+text, and PDF text-selection geometry. Preserve that capability as a core product
+requirement. The audit also identifies areas that must not be overstated: the upstream
+parity documents list RTL multi-column behavior and list bullets as open work, and
+the direct evidence for Hebrew niqqud/trope in full book layouts needs dedicated
+CHOTAM regression fixtures. See [Hebrew typesetting audit](HEBREW-TYPESETTING-AUDIT.md).
+
+## Verified upstream baseline
+
+- The workspace is Rust 2024, resolver 3, and declares Rust 1.95.
+- The desktop app is a native egui/eframe application; it is not an Electron,
+  Tauri, or webview wrapper.
+- The upstream workspace has separate document, font, composition, rendering,
+  PDF, IDML, import/export, engine, UI, and automation crates.
+- The upstream documentation describes a Knuth–Plass paragraph composer,
+  justification, columns, threading, text wrap, PDF/X-4, PDF/A-2b, and IDML.
+- Windows-specific packaging and runtime code are present, but CHOTAM still needs
+  its own clean Windows build and real-machine validation.
+- The source uses pinned Git dependencies from storytold/craft-libs. Offline-first
+  distribution therefore requires a dependency/vendor audit and cannot be assumed
+  merely because the application is Rust-native.
 
 ## Migration sequence
 
-1. Pin the upstream Rust project (this stage).
-2. Establish a standalone CHOTAM source tree from the pinned baseline while retaining
+1. Pin the upstream Rust project (complete).
+2. Audit the baseline's Hebrew/RTL capabilities, constraints, dependencies, and
+   licensing (source audit documented; dependency/vendor audit remains open).
+3. Establish a standalone CHOTAM source tree from the pinned baseline while retaining
    upstream notices, licenses, and provenance.
-3. Replace product identity, application metadata, icons, and user-facing text with
+4. Replace product identity, application metadata, icons, and user-facing text with
    CHOTAM identity; remove upstream brand assets from the distributed application.
-4. Reconcile the upstream workspace and dependencies with CHOTAM's offline-first
+5. Reconcile the upstream workspace and dependencies with CHOTAM's offline-first
    Windows requirements. Keep dependency revisions pinned and review licenses.
-5. Retire the previous WPF/C++ implementation only after the Rust app builds and its
+6. Retire the previous WPF/C++ implementation only after the Rust app builds and its
    essential workflows are verified.
-6. Add CHOTAM-specific workflows: Hebrew holy-book templates, source/commentary
+7. Add CHOTAM-specific workflows: Hebrew holy-book templates, source/commentary
    composition, page numbering, running headers, book-specific layouts, and print
    preflight.
-7. Build and test a Windows release, then validate it on a real Windows machine.
+8. Build and test a Windows release, then validate it on a real Windows machine.
 
 ## Current limitations
 
