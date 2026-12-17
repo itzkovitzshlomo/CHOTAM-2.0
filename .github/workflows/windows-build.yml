@@ -23,5 +23,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Build native typesetting engine
+        run: |
+          cmake -S engine -B build/engine -A x64
+          cmake --build build/engine --config Release
+          ctest --test-dir build/engine -C Release --output-on-failure
+
       - name: Build WPF desktop application
         run: dotnet build .\src\Chotam.Desktop\Chotam.Desktop.csproj --configuration Release
