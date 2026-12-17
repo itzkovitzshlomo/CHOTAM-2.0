@@ -50,6 +50,7 @@ public partial class MainWindow : Window
             AddPageGuides();
             RefreshPageList();
             DrawHorizontalRuler();
+            DrawVerticalRuler();
         };
         Closing += MainWindow_Closing;
         SetStatus("סביבת העבודה נטענה. בחר בכלי מסגרת טקסט וגרור על העמוד.");
@@ -238,8 +239,8 @@ public partial class MainWindow : Window
                     LayoutTransform = new RotateTransform(-90),
                     IsHitTestVisible = false
                 };
-                Canvas.SetLeft(label, -5);
-                Canvas.SetTop(label, y - 5);
+                Canvas.SetLeft(label, 7);
+                Canvas.SetTop(label, y - 11);
                 VerticalRulerCanvas.Children.Add(label);
             }
         }
@@ -252,8 +253,8 @@ public partial class MainWindow : Window
             LayoutTransform = new RotateTransform(-90),
             IsHitTestVisible = false
         };
-        Canvas.SetLeft(unitLabel, 2);
-        Canvas.SetTop(unitLabel, Math.Max(2, canvasHeight - 28));
+        Canvas.SetLeft(unitLabel, 7);
+        Canvas.SetTop(unitLabel, Math.Max(2, canvasHeight - 22));
         VerticalRulerCanvas.Children.Add(unitLabel);
     }
 
