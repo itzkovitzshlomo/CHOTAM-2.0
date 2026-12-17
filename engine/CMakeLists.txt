@@ -9,6 +9,7 @@ add_library(chotam_engine STATIC
     src/geometry.cpp
     src/text_analysis.cpp
     src/shaping.cpp
+    src/line_composer.cpp
 )
 target_include_directories(chotam_engine PUBLIC include)
 target_compile_features(chotam_engine PUBLIC cxx_std_20)
