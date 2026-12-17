@@ -4,8 +4,15 @@ public sealed class DocumentModel
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public string Name { get; set; } = "ללא שם";
-    public double PageWidth { get; set; } = 500;
-    public double PageHeight { get; set; } = 690;
+    // WPF device-independent units (96 units per inch).
+    public double PageWidth { get; set; } = 642.52;   // 17 cm
+    public double PageHeight { get; set; } = 907.09;  // 24 cm
+    public double MarginTop { get; set; } = 83.15;    // 2.2 cm
+    public double MarginBottom { get; set; } = 83.15;
+    public double MarginInside { get; set; } = 94.49; // 2.5 cm
+    public double MarginOutside { get; set; } = 75.59;// 2.0 cm
+    public int Columns { get; set; } = 2;
+    public double ColumnGutter { get; set; } = 18.90; // 0.5 cm
     public List<PageModel> Pages { get; } = [];
 
     public static DocumentModel CreateUntitled()
