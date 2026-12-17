@@ -69,6 +69,21 @@ public partial class MainWindow : Window
 
     private void ResetZoom_Click(object sender, RoutedEventArgs e) => ApplyZoom(100);
 
+    private void FitPage_Click(object sender, RoutedEventArgs e)
+    {
+        var availableWidth = WorkspaceScrollViewer.ViewportWidth - 90;
+        var availableHeight = WorkspaceScrollViewer.ViewportHeight - 90;
+        if (availableWidth <= 0 || availableHeight <= 0)
+        {
+            SetStatus("לא ניתן לחשב התאמה לפני שמסגרת העבודה נטענה.");
+            return;
+        }
+
+        var fit = Math.Min(availableWidth / _document.PageWidth, availableHeight / _document.PageHeight) * 100;
+        ApplyZoom(Math.Clamp(fit, 25, 200));
+        SetStatus($"העמוד הותאם לחלון העבודה ({Math.Round(_zoom * 100)}%).");
+    }
+
     private void MarkDirty()
     {
         if (_isDirty) return;
