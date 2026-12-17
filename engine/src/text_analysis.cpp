@@ -69,7 +69,8 @@ ConvertedText to_utf16(std::u32string_view text) {
         throw std::runtime_error("ICU could not convert UTF-32 text.");
     }
 
-    std::vector<std::size_t> map(static_cast<std::size_t>(actual) + 1U);
+    constexpr std::size_t invalid_offset = std::numeric_limits<std::size_t>::max();
+    std::vector<std::size_t> map(static_cast<std::size_t>(actual) + 1U, invalid_offset);
     int32_t offset = 0;
     for (std::size_t cp = 0; cp < text.size(); ++cp) {
         map[static_cast<std::size_t>(offset)] = cp;
@@ -118,8 +119,14 @@ TextAnalysis TextAnalyzer::analyze(std::u32string_view text, const TextAnalysisO
         const UBiDiDirection direction = ubidi_getVisualRun(
             bidi.get(), visual, &logical_start, &run_length);
 
-        const auto start = converted.utf16_to_codepoint[static_cast<std::size_t>(logical_start)];
-        const auto end = converted.utf16_to_codepoint[static_cast<std::size_t>(logical_start + run_length)];
+        const auto start_offset = static_cast<std::size_t>(logical_start);
+        const auto end_offset = static_cast<std::size_t>(logical_start + run_length);
+        const auto start = converted.utf16_to_codepoint[start_offset];
+        const auto end = converted.utf16_to_codepoint[end_offset];
+        if (start == std::numeric_limits<std::size_t>::max() ||
+            end == std::numeric_limits<std::size_t>::max()) {
+            throw std::runtime_error("ICU returned a BiDi boundary inside a Unicode surrogate pair.");
+        }
         result.visual_runs.push_back({
             start,
             end - start,
@@ -141,6 +148,9 @@ TextAnalysis TextAnalyzer::analyze(std::u32string_view text, const TextAnalysisO
         const auto index = static_cast<std::size_t>(boundary);
         if (index < converted.utf16_to_codepoint.size()) {
             const auto cp = converted.utf16_to_codepoint[index];
+            if (cp == std::numeric_limits<std::size_t>::max()) {
+                throw std::runtime_error("ICU returned a line-break boundary inside a Unicode surrogate pair.");
+            }
             if (cp > 0U && cp <= text.size()) result.line_breaks_codepoint.push_back(cp);
         }
     }
