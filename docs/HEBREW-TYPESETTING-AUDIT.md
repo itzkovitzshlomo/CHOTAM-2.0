@@ -23,9 +23,12 @@ remaining verification work.
    combining marks and join controls. It also describes paragraph-level bidi and
    per-line UAX #9 ordering. These are substantial foundations, but CHOTAM still
    needs Hebrew-specific regression tests and visual proofing with its chosen fonts.
-3. **Interface direction.** The UI includes Hebrew localization and RTL-aware
-   controls. A test verifies that Hebrew interface labels are selectable and
-   translated.
+3. **Interface direction.** The UI has an RTL interface-direction path for the
+   language code `he`, and the direction controls appear for paragraphs containing
+   Hebrew/RTL text. However, the localization parity document lists Arabic and Hebrew
+   as Middle East editions with English or French UI; it does not establish a complete
+   Hebrew translation catalog. CHOTAM must provide its own Hebrew UI translation if
+   that is a product requirement.
 4. **PDF text selection.** A PDF test specifically models logical order differing
    from visual order, with Hebrew text and digits, and checks that selection geometry
    does not incorrectly include intervening unselected text.
@@ -42,10 +45,14 @@ remaining verification work.
   not fully equivalent to InDesign. In particular, imported paragraphs without an
   explicit Composer setting default to non-World-Ready behavior. List numbering and
   other compatibility details also have documented gaps.
-- The RTL typography document says story column direction is independent of paragraph
-  direction and supports RTL story flow, including span-column bounds. This is a
-  positive implemented capability; it still needs CHOTAM-specific multi-column
-  regression fixtures and must not be confused with proof of every desired book layout.
+- RTL story direction and table direction are implemented, including RTL story flow
+  and span-column bounds. However, the localization parity document explicitly lists
+  **multi-column RTL as open work (#100)**. These are different levels of support:
+  an RTL story direction setting does not prove that all multi-column RTL composition
+  works correctly.
+- The upstream localization parity document does not establish a complete Hebrew UI
+  translation. It describes Arabic/Hebrew Middle East editions with English or French
+  interface language; the RTL UI-direction path is separate from translation coverage.
 - The RTL/Arabic typography documentation describes advanced shaping and direction
   behavior, but some vendor-specific justification/diacritic presets and edge cases
   remain outside full parity.
