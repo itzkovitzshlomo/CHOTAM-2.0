@@ -41,11 +41,20 @@ ConvertedText to_utf16(std::u32string_view text) {
         throw std::length_error("Text exceeds ICU's supported length.");
     }
 
+    std::vector<UChar32> codepoints;
+    codepoints.reserve(text.size());
+    for (const char32_t value : text) {
+        if (value > 0x10FFFF || (value >= 0xD800 && value <= 0xDFFF)) {
+            throw std::invalid_argument("Text contains an invalid Unicode scalar value.");
+        }
+        codepoints.push_back(static_cast<UChar32>(value));
+    }
+
     UErrorCode status = U_ZERO_ERROR;
     int32_t required = 0;
     u_strFromUTF32(nullptr, 0, &required,
-                   reinterpret_cast<const UChar32*>(text.data()),
-                   static_cast<int32_t>(text.size()), &status);
+                   codepoints.data(),
+                   static_cast<int32_t>(codepoints.size()), &status);
     if (status != U_BUFFER_OVERFLOW_ERROR && U_FAILURE(status)) {
         throw std::runtime_error("ICU could not measure UTF-16 conversion.");
     }
@@ -54,8 +63,8 @@ ConvertedText to_utf16(std::u32string_view text) {
     U16Buffer buffer(new UChar[static_cast<std::size_t>(required) + 1U]{});
     int32_t actual = 0;
     u_strFromUTF32(buffer.get(), required + 1, &actual,
-                   reinterpret_cast<const UChar32*>(text.data()),
-                   static_cast<int32_t>(text.size()), &status);
+                   codepoints.data(),
+                   static_cast<int32_t>(codepoints.size()), &status);
     if (U_FAILURE(status)) {
         throw std::runtime_error("ICU could not convert UTF-32 text.");
     }
