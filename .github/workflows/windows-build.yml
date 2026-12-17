@@ -18,14 +18,26 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check out pinned vcpkg
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: f54a09faaf5c11b86b82dc51b4f5e8f6f57e88d7
+          path: vcpkg
+
+      - name: Bootstrap vcpkg
+        shell: pwsh
+        run: .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      - name: Build native typesetting engine
+      - name: Build native typesetting engine and run tests
+        shell: pwsh
         run: |
-          cmake -S engine -B build/engine -A x64
+          cmake -S engine -B build/engine -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
           cmake --build build/engine --config Release
           ctest --test-dir build/engine -C Release --output-on-failure
 
