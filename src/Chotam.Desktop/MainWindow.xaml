@@ -112,6 +112,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="58" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="5" />
                 <ColumnDefinition x:Name="RightDockColumn" Width="290" />
             </Grid.ColumnDefinitions>
 
