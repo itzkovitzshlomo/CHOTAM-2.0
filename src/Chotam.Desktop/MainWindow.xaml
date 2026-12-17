@@ -180,16 +180,13 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Border x:Name="PageSurface" Grid.Column="1" Grid.Row="1" Width="642.52" Height="907.09" Background="#FFFDFCF8" BorderBrush="#FF171717" BorderThickness="1" Margin="35"
-                                Effect="{DynamicResource {x:Static SystemParameters.DropShadowKey}}">
-                            <Grid>
-                                
-                                <Canvas x:Name="PageCanvas" Width="642.52" Height="907.09" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent" ClipToBounds="True"
-                                        MouseLeftButtonDown="PageCanvas_MouseLeftButtonDown"
-                                        MouseMove="PageCanvas_MouseMove"
-                                        MouseLeftButtonUp="PageCanvas_MouseLeftButtonUp" />
-                            </Grid>
-                        </Border>
+                        <Grid x:Name="SpreadHost" Grid.Column="1" Grid.Row="1" Margin="35">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
                     </Grid>
                 </ScrollViewer>
                 <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="10" Background="#CC242528" Padding="8,4" CornerRadius="3">
