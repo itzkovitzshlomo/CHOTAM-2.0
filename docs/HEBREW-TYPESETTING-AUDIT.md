@@ -23,12 +23,15 @@ remaining verification work.
    combining marks and join controls. It also describes paragraph-level bidi and
    per-line UAX #9 ordering. These are substantial foundations, but CHOTAM still
    needs Hebrew-specific regression tests and visual proofing with its chosen fonts.
-3. **Interface direction.** The UI has an RTL interface-direction path for the
-   language code `he`, and the direction controls appear for paragraphs containing
-   Hebrew/RTL text. However, the localization parity document lists Arabic and Hebrew
-   as Middle East editions with English or French UI; it does not establish a complete
-   Hebrew translation catalog. CHOTAM must provide its own Hebrew UI translation if
-   that is a product requirement.
+3. **Hebrew interface localization.** The source contains a built-in Hebrew catalog at
+   `crates/ui-egui/src/i18n/he.rs`; `crates/ui-egui/src/i18n.rs` registers `he` in
+   `LANGUAGES` and treats Hebrew as an RTL interface language. The catalog is substantial
+   and hand-authored, but its own module documentation says untranslated strings remain
+   English. Therefore the earlier conclusion that no Hebrew catalog exists was incorrect.
+   What remains unverified is translation coverage, terminology quality, RTL layout of
+   every menu/panel/dialog, and whether all visible strings pass through the catalog.
+   CHOTAM should audit missing keys and validate the Hebrew UI in a running Windows build
+   before deciding which catalog work is still necessary.
 4. **PDF text selection.** A PDF test specifically models logical order differing
    from visual order, with Hebrew text and digits, and checks that selection geometry
    does not incorrectly include intervening unselected text.
@@ -50,9 +53,9 @@ remaining verification work.
   **multi-column RTL as open work (#100)**. These are different levels of support:
   an RTL story direction setting does not prove that all multi-column RTL composition
   works correctly.
-- The upstream localization parity document does not establish a complete Hebrew UI
-  translation. It describes Arabic/Hebrew Middle East editions with English or French
-  interface language; the RTL UI-direction path is separate from translation coverage.
+- A Hebrew UI catalog and RTL interface-language flag exist in source. This does not
+  establish complete translation coverage or correct RTL geometry across every UI surface;
+  untranslated strings are explicitly allowed to fall back to English.
 - The RTL/Arabic typography documentation describes advanced shaping and direction
   behavior, but some vendor-specific justification/diacritic presets and edge cases
   remain outside full parity.
@@ -90,6 +93,8 @@ fonts merely because they happen to be installed on a developer machine.
   advanced-typography limitations.
 - `crates/fonts/src/lib.rs` — RTL character detection and shaping.
 - `crates/compose/src/shape.rs` — shaped glyph and bidi range data.
+- `crates/ui-egui/src/i18n.rs` and `crates/ui-egui/src/i18n/he.rs` — registered Hebrew
+  interface language and its hand-authored translation catalog.
 - `crates/ui-egui/src/rtl.rs` — RTL interface text behavior and tests.
 - `crates/pdf/src/links.rs` — bidi-aware Hebrew selection geometry test.
 - `crates/engine/src/cmd/text/story.rs` — Hebrew-aware direction reporting test.
@@ -102,10 +107,11 @@ translation claim. It includes script-run shaping, bidi ordering, combining-mark
 handling, RTL story flow, and PDF selection behavior. It is a credible foundation for
 CHOTAM's Hebrew text engine.
 
-Three qualifications are especially important: the correct World-Ready composer and
+Four qualifications are especially important: the correct World-Ready composer and
 paragraph direction must be applied to Hebrew text (they are not guaranteed by a
 default imported paragraph); multi-column RTL remains a documented upstream gap;
-and generic RTL support is not equivalent to complete professional typesetting for
-Hebrew holy books. CHOTAM must preserve upstream behavior, close the multi-column RTL
+a substantial Hebrew UI catalog exists but its coverage and visual completeness have
+not yet been measured; and generic RTL support is not equivalent to complete professional
+typesetting for Hebrew holy books. CHOTAM must preserve upstream behavior, close the multi-column RTL
 gap, verify niqqud/ta'amim with its fonts, and implement its specific book compositions
 before declaring production readiness.
