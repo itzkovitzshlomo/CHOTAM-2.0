@@ -19,11 +19,17 @@ public static class DocumentFileService
         var file = new ChotamDocumentFile
         {
             Format = "CHOTAM",
-            FormatVersion = 1,
+            FormatVersion = 2,
             Id = document.Id,
             Name = document.Name,
             PageWidth = document.PageWidth,
             PageHeight = document.PageHeight,
+            MarginTop = document.MarginTop,
+            MarginBottom = document.MarginBottom,
+            MarginInside = document.MarginInside,
+            MarginOutside = document.MarginOutside,
+            Columns = document.Columns,
+            ColumnGutter = document.ColumnGutter,
             Pages = document.Pages.Select(page => new ChotamPageFile
             {
                 Id = page.Id,
@@ -60,11 +66,12 @@ public static class DocumentFileService
 
         if (!string.Equals(file.Format, "CHOTAM", StringComparison.Ordinal))
             throw new InvalidDataException("הקובץ אינו מסמך CHOTAM.");
-        if (file.FormatVersion != 1)
+        if (file.FormatVersion is not (1 or 2))
             throw new InvalidDataException($"גרסת קובץ לא נתמכת: {file.FormatVersion}.");
-        if (file.PageWidth <= 0 || file.PageHeight <= 0)
+        if (!double.IsFinite(file.PageWidth) || !double.IsFinite(file.PageHeight) ||
+            file.PageWidth <= 0 || file.PageHeight <= 0)
             throw new InvalidDataException("מידות העמוד בקובץ אינן תקינות.");
-        if (file.Pages.Count == 0)
+        if (file.Pages is null || file.Pages.Count == 0)
             throw new InvalidDataException("המסמך חייב להכיל לפחות עמוד אחד.");
 
         var document = new DocumentModel
@@ -72,8 +79,16 @@ public static class DocumentFileService
             Id = file.Id == Guid.Empty ? Guid.NewGuid() : file.Id,
             Name = string.IsNullOrWhiteSpace(file.Name) ? "ללא שם" : file.Name,
             PageWidth = file.PageWidth,
-            PageHeight = file.PageHeight
+            PageHeight = file.PageHeight,
+            MarginTop = file.FormatVersion >= 2 ? file.MarginTop : 83.15,
+            MarginBottom = file.FormatVersion >= 2 ? file.MarginBottom : 83.15,
+            MarginInside = file.FormatVersion >= 2 ? file.MarginInside : 94.49,
+            MarginOutside = file.FormatVersion >= 2 ? file.MarginOutside : 75.59,
+            Columns = file.FormatVersion >= 2 ? Math.Clamp(file.Columns, 1, 8) : 2,
+            ColumnGutter = file.FormatVersion >= 2 ? file.ColumnGutter : 18.90
         };
+
+        ValidateLayout(document);
 
         foreach (var pageFile in file.Pages)
         {
@@ -83,9 +98,10 @@ public static class DocumentFileService
                 Number = pageFile.Number > 0 ? pageFile.Number : document.Pages.Count + 1
             };
 
-            foreach (var frameFile in pageFile.TextFrames)
+            foreach (var frameFile in pageFile.TextFrames ?? [])
             {
-                if (frameFile.Width <= 0 || frameFile.Height <= 0)
+                if (!double.IsFinite(frameFile.Width) || !double.IsFinite(frameFile.Height) ||
+                    frameFile.Width <= 0 || frameFile.Height <= 0)
                     continue;
 
                 page.TextFrames.Add(new TextFrameModel
@@ -104,16 +120,38 @@ public static class DocumentFileService
 
         return document;
     }
+
+    public static void ValidateLayout(DocumentModel document)
+    {
+        var values = new[] { document.PageWidth, document.PageHeight, document.MarginTop,
+            document.MarginBottom, document.MarginInside, document.MarginOutside, document.ColumnGutter };
+        if (values.Any(v => !double.IsFinite(v) || v < 0) ||
+            document.PageWidth <= 0 || document.PageHeight <= 0 ||
+            document.Columns is < 1 or > 8)
+            throw new InvalidDataException("הגדרות העמוד מכילות ערכים לא תקינים.");
+
+        var usableWidth = document.PageWidth - document.MarginInside - document.MarginOutside;
+        var usableHeight = document.PageHeight - document.MarginTop - document.MarginBottom;
+        if (usableWidth <= 0 || usableHeight <= 0 ||
+            usableWidth - (document.Columns - 1) * document.ColumnGutter <= 0)
+            throw new InvalidDataException("השוליים או רווח הטורים גדולים מדי ביחס לעמוד.");
+    }
 }
 
 public sealed class ChotamDocumentFile
 {
     public string Format { get; set; } = "CHOTAM";
-    public int FormatVersion { get; set; } = 1;
+    public int FormatVersion { get; set; } = 2;
     public Guid Id { get; set; }
     public string Name { get; set; } = "ללא שם";
-    public double PageWidth { get; set; } = 500;
-    public double PageHeight { get; set; } = 690;
+    public double PageWidth { get; set; } = 642.52;
+    public double PageHeight { get; set; } = 907.09;
+    public double MarginTop { get; set; } = 83.15;
+    public double MarginBottom { get; set; } = 83.15;
+    public double MarginInside { get; set; } = 94.49;
+    public double MarginOutside { get; set; } = 75.59;
+    public int Columns { get; set; } = 2;
+    public double ColumnGutter { get; set; } = 18.90;
     public List<ChotamPageFile> Pages { get; set; } = [];
 }
 
