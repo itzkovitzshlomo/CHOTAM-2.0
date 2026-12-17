@@ -12,6 +12,7 @@ public sealed class DocumentModel
     public double MarginInside { get; set; } = 94.49; // 2.5 cm
     public double MarginOutside { get; set; } = 75.59;// 2.0 cm
     public int Columns { get; set; } = 2;
+    public bool FacingPages { get; set; }
     public double ColumnGutter { get; set; } = 18.90; // 0.5 cm
     public List<PageModel> Pages { get; } = [];
 
