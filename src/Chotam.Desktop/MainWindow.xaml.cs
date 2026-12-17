@@ -19,10 +19,10 @@ public partial class MainWindow : Window
         Zoom
     }
 
+    private readonly DocumentModel _document = DocumentModel.CreateUntitled();
     private WorkspaceTool _activeTool = WorkspaceTool.Selection;
     private Point _dragStart;
     private Border? _framePreview;
-    private int _pageCount = 1;
     private int _frameNumber;
 
     public MainWindow()
@@ -150,6 +150,22 @@ public partial class MainWindow : Window
         frame.Width = Math.Max(50, width);
         frame.Height = Math.Max(30, height);
         PageCanvas.Children.Add(frame);
+        var modelFrame = new TextFrameModel
+        {
+            Id = Guid.NewGuid(),
+            X = left,
+            Y = top,
+            Width = frame.Width,
+            Height = frame.Height,
+            Text = frame.Text
+        };
+        _document.Pages[0].TextFrames.Add(modelFrame);
+        frame.TextChanged += (_, _) => modelFrame.Text = frame.Text;
+        frame.SizeChanged += (_, _) =>
+        {
+            modelFrame.Width = frame.ActualWidth;
+            modelFrame.Height = frame.ActualHeight;
+        };
         frame.Focus();
         frame.SelectAll();
         SetStatus($"נוצרה מסגרת טקסט {_frameNumber}. אפשר להקליד בעברית או באנגלית.");
@@ -187,9 +203,9 @@ public partial class MainWindow : Window
 
     private void AddPage_Click(object sender, RoutedEventArgs e)
     {
-        _pageCount++;
-        PageCounterText.Text = $"עמוד 1 מתוך {_pageCount}";
-        SetStatus($"מונה העמודים עודכן ל-{_pageCount}. יצירת עמודים ממשית תגיע עם מודל המסמך.");
+        var page = _document.AddPage();
+        PageCounterText.Text = $"עמוד 1 מתוך {_document.Pages.Count}";
+        SetStatus($"נוסף עמוד {page.Number} למודל המסמך. הצגת עמודים נוספים על המשטח תתווסף בשלב הבא.");
     }
 
     private void ParagraphStyles_Click(object sender, RoutedEventArgs e) => DockTabs.SelectedIndex = 2;
