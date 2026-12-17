@@ -33,6 +33,11 @@ parity documents list RTL multi-column behavior and list bullets as open work, a
 the direct evidence for Hebrew niqqud/trope in full book layouts needs dedicated
 CHOTAM regression fixtures. See [Hebrew typesetting audit](HEBREW-TYPESETTING-AUDIT.md).
 
+The initial dependency and offline-readiness findings are recorded in
+[DESIGNCRAFT-DEPENDENCY-AUDIT.md](DESIGNCRAFT-DEPENDENCY-AUDIT.md). The verified
+application identity surfaces are listed in
+[CHOTAM-REBRANDING-INVENTORY.md](CHOTAM-REBRANDING-INVENTORY.md).
+
 ## Verified upstream baseline
 
 - The workspace is Rust 2024, resolver 3, and declares Rust 1.95.
