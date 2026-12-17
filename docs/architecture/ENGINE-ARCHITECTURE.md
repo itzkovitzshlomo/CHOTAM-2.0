@@ -1,3 +1,5 @@
+> **Historical document — superseded 2026-12-17.** This describes the former C++20/ICU/HarfBuzz engine prototype. It is retained as implementation history only and must not be treated as the current CHOTAM architecture. The current decision is [ADR-0002: Rust-native application foundation](ADR-0002-rust-platform.md), based on the pinned DesignCraft Rust workspace. New engine work must target Rust; do not extend the C++ design below.
+
 # CHOTAM Engine Architecture
 
 ## Purpose
