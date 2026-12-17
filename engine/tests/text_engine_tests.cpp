@@ -2,6 +2,10 @@
 #include "chotam/shaping.hpp"
 
 #include <cstdlib>
+#include <filesystem>
+#include <stdexcept>
+
+#include <hb-ot.h>
 #include <iostream>
 #include <string>
 
@@ -41,6 +45,47 @@ void test_combining_marks_keep_codepoint_mapping() {
                "UTF-16 offsets map back to valid UTF-32 codepoint ranges");
 }
 
+void test_line_break_opportunities() {
+    const auto result = chotam::TextAnalyzer::analyze(U"שלום עולם. עוד שורה",
+        {chotam::TextDirection::Auto, "he"});
+    expect(!result.line_breaks_codepoint.empty(), "ICU returns line-break opportunities");
+    expect(result.line_breaks_codepoint.back() <= 17,
+           "line-break offsets remain within the original codepoint range");
+}
+
+void test_invalid_unicode_is_rejected() {
+    bool rejected = false;
+    try {
+        (void)chotam::TextAnalyzer::analyze(std::u32string(1, static_cast<char32_t>(0xD800)));
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    expect(rejected, "invalid surrogate scalar is rejected");
+}
+
+void test_harfbuzz_shapes_hebrew_when_font_is_available() {
+    const std::filesystem::path font_path = "C:/Windows/Fonts/arial.ttf";
+    if (!std::filesystem::exists(font_path)) {
+        std::cout << "SKIP: Arial system font is not installed; HarfBuzz integration smoke test.\\n";
+        return;
+    }
+
+    hb_blob_t* blob = hb_blob_create_from_file(font_path.string().c_str());
+    expect(hb_blob_get_length(blob) > 0, "system font file loads into HarfBuzz");
+    hb_face_t* face = hb_face_create(blob, 0);
+    hb_font_t* font = hb_font_create(face);
+    hb_ot_font_set_funcs(font);
+
+    const auto shaped = chotam::TextShaper::shape(
+        U"שָׁלוֹם", font, 11.0, chotam::TextDirection::RightToLeft, "he");
+    expect(!shaped.glyphs.empty(), "HarfBuzz returns glyphs for vocalized Hebrew");
+    expect(shaped.advance_width_pt > 0.0, "HarfBuzz returns positive horizontal advance");
+
+    hb_font_destroy(font);
+    hb_face_destroy(face);
+    hb_blob_destroy(blob);
+}
+
 void test_empty_text() {
     const auto result = chotam::TextAnalyzer::analyze(U"");
     expect(result.visual_runs.empty() && result.line_breaks_codepoint.empty(),
@@ -64,6 +109,9 @@ int main() {
     test_mixed_direction_runs();
     test_combining_marks_keep_codepoint_mapping();
     test_empty_text();
+    test_line_break_opportunities();
+    test_invalid_unicode_is_rejected();
+    test_harfbuzz_shapes_hebrew_when_font_is_available();
     test_shaper_rejects_missing_font();
     if (failures != 0) return EXIT_FAILURE;
     std::cout << "All Unicode and shaping interface tests passed.\n";
