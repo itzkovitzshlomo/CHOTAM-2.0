@@ -24,7 +24,7 @@ Acceptance: unit tests cover object creation, geometry, and document invariants.
 
 ## Phase 3 — Canvas and interaction
 
-Prototype status: a single-page WPF canvas, margin/column guides, frame selection/movement, zoom slider and fit-page command have been started. Facing-page margin parity, a first two-page spread workspace with independent page canvases, and zoom-/scroll-aware horizontal and vertical millimeter rulers have been implemented in the WPF prototype. Pan validation, tested coordinate transforms, robust resize behavior and spread-level ruler origins remain outstanding.
+Prototype status: a single-page WPF canvas, margin/column guides, frame selection/movement, zoom slider and fit-page command have been started. Facing-page margin parity, a first two-page spread workspace with independent page canvases, and a horizontal millimeter ruler spanning both visible page surfaces (with per-page zero origins), and a blank paper placeholder for an uncreated facing page have been implemented in the WPF prototype. The vertical ruler remains active-page based. Pan validation, tested coordinate transforms, robust resize behavior and configurable spread-level ruler origins remain outstanding.
 
 Deliverables: page and spread rendering; zoom, pan, rulers, guides, margins and selection overlays; select, move and resize frames.
 
