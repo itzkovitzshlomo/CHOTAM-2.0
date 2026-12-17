@@ -14,8 +14,8 @@ CHOTAM source tree or built as a CHOTAM-branded Windows release.
 - [x] Record the migration decision and upstream provenance.
 - [x] Audit Hebrew RTL, mixed-script shaping, and bidi-aware PDF selection.
 - [x] Record known RTL multi-column and holy-book-specific verification gaps.
-- [ ] Complete a dependency and asset license inventory.
-- [ ] Confirm all upstream and transitive dependencies can be built reproducibly.
+- [x] Record an initial manifest, lockfile, asset-attribution, and offline-readiness audit.
+- [ ] Complete the resolved transitive dependency/license inventory and verify a reproducible build.
 
 Acceptance: the source revision is immutable and the known capabilities and gaps are
 documented without overstating readiness.
