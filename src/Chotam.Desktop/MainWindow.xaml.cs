@@ -96,18 +96,39 @@ public partial class MainWindow : Window
 
     private void AddPageGuides()
     {
-        var guide = new Rectangle
+        var contentWidth = _document.PageWidth - _document.MarginInside - _document.MarginOutside;
+        var contentHeight = _document.PageHeight - _document.MarginTop - _document.MarginBottom;
+        var guideBrush = new SolidColorBrush(Color.FromRgb(220, 80, 150));
+        var marginGuide = new Rectangle
         {
-            Width = 396,
-            Height = 580,
-            Stroke = new SolidColorBrush(Color.FromRgb(220, 80, 150)),
+            Width = contentWidth,
+            Height = contentHeight,
+            Stroke = guideBrush,
             StrokeThickness = 0.8,
             StrokeDashArray = new DoubleCollection { 3, 3 },
             IsHitTestVisible = false
         };
-        Canvas.SetLeft(guide, 52);
-        Canvas.SetTop(guide, 55);
-        PageCanvas.Children.Add(guide);
+        Canvas.SetLeft(marginGuide, _document.MarginInside);
+        Canvas.SetTop(marginGuide, _document.MarginTop);
+        PageCanvas.Children.Add(marginGuide);
+
+        var columnWidth = (contentWidth - (_document.Columns - 1) * _document.ColumnGutter) / _document.Columns;
+        for (var i = 1; i < _document.Columns; i++)
+        {
+            var x = _document.MarginInside + i * columnWidth + (i - 1) * _document.ColumnGutter
+                + _document.ColumnGutter / 2;
+            var separator = new Line
+            {
+                X1 = x, X2 = x,
+                Y1 = _document.MarginTop,
+                Y2 = _document.MarginTop + contentHeight,
+                Stroke = new SolidColorBrush(Color.FromRgb(105, 145, 190)),
+                StrokeThickness = 0.7,
+                StrokeDashArray = new DoubleCollection { 2, 3 },
+                IsHitTestVisible = false
+            };
+            PageCanvas.Children.Add(separator);
+        }
     }
 
     private void PageCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -425,7 +446,29 @@ public partial class MainWindow : Window
     private void Undo_Click(object sender, RoutedEventArgs e) => SetStatus("היסטוריית פעולות תתווסף יחד עם מודל המסמך");
     private void Redo_Click(object sender, RoutedEventArgs e) => SetStatus("היסטוריית פעולות תתווסף יחד עם מודל המסמך");
     private void Preferences_Click(object sender, RoutedEventArgs e) => SetStatus("חלון העדפות יתווסף בהמשך");
-    private void DocumentSetup_Click(object sender, RoutedEventArgs e) => SetStatus("הגדרות מסמך יתווספו בהמשך");
+    private void DocumentSetup_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new DocumentSetupDialog(_document) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+
+        _document.PageWidth = dialog.PageWidth;
+        _document.PageHeight = dialog.PageHeight;
+        _document.MarginTop = dialog.MarginTop;
+        _document.MarginBottom = dialog.MarginBottom;
+        _document.MarginInside = dialog.MarginInside;
+        _document.MarginOutside = dialog.MarginOutside;
+        _document.Columns = dialog.Columns;
+        _document.ColumnGutter = dialog.ColumnGutter;
+
+        DocumentFileService.ValidateLayout(_document);
+        PageSurface.Width = _document.PageWidth;
+        PageSurface.Height = _document.PageHeight;
+        PageCanvas.Width = _document.PageWidth;
+        PageCanvas.Height = _document.PageHeight;
+        SelectPage(_activePage);
+        MarkDirty();
+        SetStatus("הגדרות העמוד עודכנו. יש לשמור את המסמך כדי לשמור את השינויים.");
+    }
 
     private void AddPage_Click(object sender, RoutedEventArgs e)
     {
@@ -463,6 +506,10 @@ public partial class MainWindow : Window
             return;
 
         _activePage = page;
+        PageSurface.Width = _document.PageWidth;
+        PageSurface.Height = _document.PageHeight;
+        PageCanvas.Width = _document.PageWidth;
+        PageCanvas.Height = _document.PageHeight;
         _textFrameControls.Clear();
         _selectedFrame = null;
         _movingFrame = null;
