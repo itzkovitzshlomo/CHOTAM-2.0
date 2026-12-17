@@ -36,6 +36,10 @@ public partial class MainWindow : Window
     private double _frameStartY;
     private GridLength _dockExpandedWidth = new(290);
     private double _zoom = 1.0;
+    private bool _isPanning;
+    private Point _panPointerStart;
+    private double _panHorizontalStart;
+    private double _panVerticalStart;
 
     public MainWindow()
     {
@@ -377,7 +381,44 @@ public partial class MainWindow : Window
     private void RectangleTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Rectangle, "כלי מלבן נבחר — יצירת צורות תתווסף בהמשך");
     private void EllipseTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Ellipse, "כלי אליפסה נבחר — יצירת צורות תתווסף בהמשך");
     private void PenTool_Click(object sender, RoutedEventArgs e) => SetStatus("כלי עט — עדיין לא מחובר למנוע הצורות");
-    private void HandTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Hand, "כלי יד נבחר — גרירת משטח העבודה תתווסף בהמשך");
+    private void HandTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Hand, "כלי יד פעיל — גרור כדי להזיז את משטח העבודה");
+
+    private void WorkspaceScrollViewer_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_activeTool != WorkspaceTool.Hand || e.ChangedButton != MouseButton.Left)
+            return;
+
+        _isPanning = true;
+        _panPointerStart = e.GetPosition(WorkspaceScrollViewer);
+        _panHorizontalStart = WorkspaceScrollViewer.HorizontalOffset;
+        _panVerticalStart = WorkspaceScrollViewer.VerticalOffset;
+        WorkspaceScrollViewer.CaptureMouse();
+        Mouse.OverrideCursor = Cursors.Hand;
+        e.Handled = true;
+    }
+
+    private void WorkspaceScrollViewer_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_isPanning || e.LeftButton != MouseButtonState.Pressed)
+            return;
+
+        var current = e.GetPosition(WorkspaceScrollViewer);
+        var delta = current - _panPointerStart;
+        WorkspaceScrollViewer.ScrollToHorizontalOffset(_panHorizontalStart - delta.X);
+        WorkspaceScrollViewer.ScrollToVerticalOffset(_panVerticalStart - delta.Y);
+        e.Handled = true;
+    }
+
+    private void WorkspaceScrollViewer_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isPanning)
+            return;
+
+        _isPanning = false;
+        WorkspaceScrollViewer.ReleaseMouseCapture();
+        Mouse.OverrideCursor = Cursors.Hand;
+        e.Handled = true;
+    }
     private void ZoomTool_Click(object sender, RoutedEventArgs e) => ApplyZoom(Math.Min(200, _zoom * 100 + 25));
 
     private void NewDocument_Click(object sender, RoutedEventArgs e)
