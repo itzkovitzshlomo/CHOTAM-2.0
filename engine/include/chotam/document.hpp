@@ -61,6 +61,7 @@ struct Document {
     ObjectId id;
     std::string name;
     PageGeometry page_geometry;
+    std::size_t page_count{1};
     bool facing_pages{true};
     std::vector<CharacterStyle> character_styles;
     std::vector<ParagraphStyle> paragraph_styles;
