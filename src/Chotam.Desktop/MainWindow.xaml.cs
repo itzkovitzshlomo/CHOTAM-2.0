@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     private double _frameStartX;
     private double _frameStartY;
     private GridLength _dockExpandedWidth = new(290);
+    private double _zoom = 1.0;
 
     public MainWindow()
     {
@@ -50,6 +51,23 @@ public partial class MainWindow : Window
     }
 
     private void SetStatus(string message) => StatusText.Text = message;
+
+    private void ApplyZoom(double percent)
+    {
+        _zoom = Math.Clamp(percent / 100.0, 0.25, 2.0);
+        PageSurface.LayoutTransform = new ScaleTransform(_zoom, _zoom);
+        ZoomPercentText.Text = $"{Math.Round(_zoom * 100)}%";
+        if (Math.Abs(ZoomSlider.Value - _zoom * 100) > 0.1)
+            ZoomSlider.Value = _zoom * 100;
+    }
+
+    private void ZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (PageSurface is not null && ZoomPercentText is not null)
+            ApplyZoom(e.NewValue);
+    }
+
+    private void ResetZoom_Click(object sender, RoutedEventArgs e) => ApplyZoom(100);
 
     private void MarkDirty()
     {
@@ -340,7 +358,7 @@ public partial class MainWindow : Window
     private void EllipseTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Ellipse, "כלי אליפסה נבחר — יצירת צורות תתווסף בהמשך");
     private void PenTool_Click(object sender, RoutedEventArgs e) => SetStatus("כלי עט — עדיין לא מחובר למנוע הצורות");
     private void HandTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Hand, "כלי יד נבחר — גרירת משטח העבודה תתווסף בהמשך");
-    private void ZoomTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Zoom, "כלי זום נבחר — שינוי קנה מידה יתווסף בהמשך");
+    private void ZoomTool_Click(object sender, RoutedEventArgs e) => ApplyZoom(Math.Min(200, _zoom * 100 + 25));
 
     private void NewDocument_Click(object sender, RoutedEventArgs e)
     {
