@@ -49,7 +49,7 @@ void test_line_break_opportunities() {
     const auto result = chotam::TextAnalyzer::analyze(U"שלום עולם. עוד שורה",
         {chotam::TextDirection::Auto, "he"});
     expect(!result.line_breaks_codepoint.empty(), "ICU returns line-break opportunities");
-    expect(result.line_breaks_codepoint.back() <= 17,
+    expect(result.line_breaks_codepoint.back() <= 19,
            "line-break offsets remain within the original codepoint range");
 }
 
