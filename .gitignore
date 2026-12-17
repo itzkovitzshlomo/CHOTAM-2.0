@@ -1,0 +1,37 @@
+# .NET / Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+*.pdb
+*.ilk
+
+# CMake / native build
+build/
+cmake-build-*/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*.obj
+*.o
+*.dll
+*.exe
+*.lib
+*.exp
+
+# IDEs
+.idea/
+.vscode/
+.vsconfig
+
+# Generated artifacts
+artifacts/
+TestResults/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
