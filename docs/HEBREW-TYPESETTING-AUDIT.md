@@ -102,9 +102,10 @@ translation claim. It includes script-run shaping, bidi ordering, combining-mark
 handling, RTL story flow, and PDF selection behavior. It is a credible foundation for
 CHOTAM's Hebrew text engine.
 
-Two qualifications are especially important: the correct World-Ready composer and
+Three qualifications are especially important: the correct World-Ready composer and
 paragraph direction must be applied to Hebrew text (they are not guaranteed by a
-default imported paragraph), and generic RTL support is not equivalent to complete
-professional typesetting for Hebrew holy books. CHOTAM must preserve upstream
-behavior, verify niqqud/ta'amim with its fonts, and implement its specific book
-compositions before declaring production readiness.
+default imported paragraph); multi-column RTL remains a documented upstream gap;
+and generic RTL support is not equivalent to complete professional typesetting for
+Hebrew holy books. CHOTAM must preserve upstream behavior, close the multi-column RTL
+gap, verify niqqud/ta'amim with its fonts, and implement its specific book compositions
+before declaring production readiness.
