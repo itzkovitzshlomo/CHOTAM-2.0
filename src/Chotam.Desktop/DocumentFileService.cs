@@ -19,7 +19,7 @@ public static class DocumentFileService
         var file = new ChotamDocumentFile
         {
             Format = "CHOTAM",
-            FormatVersion = 2,
+            FormatVersion = 3,
             Id = document.Id,
             Name = document.Name,
             PageWidth = document.PageWidth,
@@ -29,6 +29,7 @@ public static class DocumentFileService
             MarginInside = document.MarginInside,
             MarginOutside = document.MarginOutside,
             Columns = document.Columns,
+            FacingPages = document.FacingPages,
             ColumnGutter = document.ColumnGutter,
             Pages = document.Pages.Select(page => new ChotamPageFile
             {
@@ -66,7 +67,7 @@ public static class DocumentFileService
 
         if (!string.Equals(file.Format, "CHOTAM", StringComparison.Ordinal))
             throw new InvalidDataException("הקובץ אינו מסמך CHOTAM.");
-        if (file.FormatVersion is not (1 or 2))
+        if (file.FormatVersion is not (1 or 2 or 3))
             throw new InvalidDataException($"גרסת קובץ לא נתמכת: {file.FormatVersion}.");
         if (!double.IsFinite(file.PageWidth) || !double.IsFinite(file.PageHeight) ||
             file.PageWidth <= 0 || file.PageHeight <= 0)
@@ -85,6 +86,7 @@ public static class DocumentFileService
             MarginInside = file.FormatVersion >= 2 ? file.MarginInside : 94.49,
             MarginOutside = file.FormatVersion >= 2 ? file.MarginOutside : 75.59,
             Columns = file.FormatVersion >= 2 ? Math.Clamp(file.Columns, 1, 8) : 2,
+            FacingPages = file.FormatVersion >= 3 && file.FacingPages,
             ColumnGutter = file.FormatVersion >= 2 ? file.ColumnGutter : 18.90
         };
 
@@ -151,6 +153,7 @@ public sealed class ChotamDocumentFile
     public double MarginInside { get; set; } = 94.49;
     public double MarginOutside { get; set; } = 75.59;
     public int Columns { get; set; } = 2;
+    public bool FacingPages { get; set; }
     public double ColumnGutter { get; set; } = 18.90;
     public List<ChotamPageFile> Pages { get; set; } = [];
 }
