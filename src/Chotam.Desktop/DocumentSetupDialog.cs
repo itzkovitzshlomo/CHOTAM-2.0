@@ -14,7 +14,7 @@ public sealed class DocumentSetupDialog : Window
     {
         Title = "הגדרות מסמך";
         Width = 430;
-        Height = 570;
+        Height = 620;
         MinWidth = 400;
         MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
