@@ -11,7 +11,7 @@ The implementation is independent. It will not use Adobe source code, proprietar
 ## Technology direction
 
 - Desktop UI: C# / WPF on modern .NET as the initial Windows workspace shell.
-- Typesetting core: separate C++20 native library.
+- Typesetting core: separate C++20 native library (not yet implemented).
 - Typography candidates: HarfBuzz, ICU, and FreeType, subject to prototype and license review.
 - Build: .NET SDK for the desktop application; CMake for native components.
 - Explicit exclusions: Qt 6 and Electron.
@@ -20,13 +20,13 @@ Docking, canvas rendering, PDF generation, interop, and document storage remain 
 
 ## Repository map
 
-- src/Chotam.Desktop/ — Windows desktop application.
-- src/Chotam.Core/ — native C++ document and typesetting core.
-- docs/ — product specification, architecture decisions, and roadmap.
-- tests/ — automated tests.
+- `src/Chotam.Desktop/` — Windows desktop application shell.
+- `src/Chotam.Core/` — planned native C++ document and typesetting core.
+- `docs/` — product specification, architecture decisions, and roadmap.
+- `tests/` — planned automated tests.
 
 ## Current status
 
-Phase 0: product baseline and application foundation.
+The first WPF workspace shell is committed. It includes the dark application frame, Hebrew menu bar, contextual control strip, left tool strip, central sample page, right-side Pages/Layers/Styles tabs, and status bar. It is still a UI prototype: document editing, real docking, saving, pagination, and PDF export are not implemented.
 
-See [Product Requirements](docs/PRODUCT_SPEC.md), [Roadmap](docs/ROADMAP.md), and [UI Platform ADR](docs/architecture/ADR-0001-ui-platform.md).
+See [Prototype 01](docs/PROTOTYPE-01.md), [Product Requirements](docs/PRODUCT_SPEC.md), [Roadmap](docs/ROADMAP.md), and [UI Platform ADR](docs/architecture/ADR-0001-ui-platform.md).
