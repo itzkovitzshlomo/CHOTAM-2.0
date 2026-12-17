@@ -68,8 +68,11 @@ public partial class MainWindow : Window
         ScheduleHorizontalRulerRedraw();
     }
 
-    private void WorkspaceScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e) =>
+    private void WorkspaceScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
         DrawHorizontalRuler();
+        DrawVerticalRuler();
+    }
 
     private void WorkspaceScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e) =>
         ScheduleHorizontalRulerRedraw();
@@ -81,7 +84,11 @@ public partial class MainWindow : Window
 
         Dispatcher.BeginInvoke(
             System.Windows.Threading.DispatcherPriority.Loaded,
-            new Action(DrawHorizontalRuler));
+            new Action(() =>
+            {
+                DrawHorizontalRuler();
+                DrawVerticalRuler();
+            }));
     }
 
     private void DrawHorizontalRuler()
@@ -162,6 +169,92 @@ public partial class MainWindow : Window
         Canvas.SetRight(unitLabel, 5);
         Canvas.SetTop(unitLabel, 8);
         HorizontalRulerCanvas.Children.Add(unitLabel);
+    }
+
+    private void DrawVerticalRuler()
+    {
+        if (!IsLoaded || VerticalRulerCanvas is null ||
+            WorkspaceScrollViewer is null || PageSurface is null ||
+            !PageSurface.IsLoaded)
+            return;
+
+        var canvasHeight = Math.Max(0, VerticalRulerCanvas.ActualHeight);
+        VerticalRulerCanvas.Children.Clear();
+        if (canvasHeight <= 0)
+            return;
+
+        VerticalRulerCanvas.Height = canvasHeight;
+        var pageOrigin = PageSurface.TranslatePoint(new Point(0, 0), WorkspaceScrollViewer);
+        var pageHeightMm = _document.PageHeight * 25.4 / 96.0;
+        var dipPerMm = 96.0 / 25.4 * _zoom;
+        var pageBottom = pageOrigin.Y + pageHeightMm * dipPerMm;
+
+        var baseline = new System.Windows.Shapes.Line
+        {
+            X1 = 23.5,
+            X2 = 23.5,
+            Y1 = Math.Max(0, pageOrigin.Y),
+            Y2 = Math.Min(canvasHeight, pageBottom),
+            Stroke = new SolidColorBrush(Color.FromRgb(112, 114, 118)),
+            StrokeThickness = 0.7,
+            IsHitTestVisible = false
+        };
+        VerticalRulerCanvas.Children.Add(baseline);
+
+        var firstMillimeter = Math.Max(0, (int)Math.Ceiling(-pageOrigin.Y / dipPerMm));
+        var lastMillimeter = Math.Min((int)Math.Floor(pageHeightMm),
+            (int)Math.Ceiling((canvasHeight - pageOrigin.Y) / dipPerMm));
+
+        for (var mm = firstMillimeter; mm <= lastMillimeter; mm++)
+        {
+            var y = pageOrigin.Y + mm * dipPerMm;
+            var isMajor = mm % 10 == 0;
+            var isMedium = mm % 5 == 0;
+            var tickWidth = isMajor ? 13 : isMedium ? 8 : 4;
+            var tick = new System.Windows.Shapes.Line
+            {
+                X1 = 23,
+                X2 = 23 - tickWidth,
+                Y1 = y,
+                Y2 = y,
+                Stroke = isMajor
+                    ? new SolidColorBrush(Color.FromRgb(224, 181, 112))
+                    : new SolidColorBrush(Color.FromRgb(145, 147, 151)),
+                StrokeThickness = isMajor ? 1.0 : 0.65,
+                IsHitTestVisible = false
+            };
+            VerticalRulerCanvas.Children.Add(tick);
+
+            if (isMajor)
+            {
+                var label = new TextBlock
+                {
+                    Text = mm.ToString(),
+                    Width = 22,
+                    Height = 10,
+                    FontSize = 8,
+                    TextAlignment = TextAlignment.Center,
+                    Foreground = new SolidColorBrush(Color.FromRgb(205, 207, 210)),
+                    LayoutTransform = new RotateTransform(-90),
+                    IsHitTestVisible = false
+                };
+                Canvas.SetLeft(label, -5);
+                Canvas.SetTop(label, y - 5);
+                VerticalRulerCanvas.Children.Add(label);
+            }
+        }
+
+        var unitLabel = new TextBlock
+        {
+            Text = "מ״מ",
+            FontSize = 7,
+            Foreground = new SolidColorBrush(Color.FromRgb(164, 166, 170)),
+            LayoutTransform = new RotateTransform(-90),
+            IsHitTestVisible = false
+        };
+        Canvas.SetLeft(unitLabel, 2);
+        Canvas.SetTop(unitLabel, Math.Max(2, canvasHeight - 28));
+        VerticalRulerCanvas.Children.Add(unitLabel);
     }
 
     private void ZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
