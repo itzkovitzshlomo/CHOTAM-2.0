@@ -69,6 +69,8 @@
                     <MenuItem Header="עמודים" Click="TogglePages_Click" />
                     <MenuItem Header="שכבות" Click="ToggleLayers_Click" />
                     <MenuItem Header="סגנונות" Click="ToggleStyles_Click" />
+                    <Separator />
+                    <MenuItem Header="הצג/הסתר חלוניות צד" Click="ToggleDock_Click" />
                 </MenuItem>
                 <MenuItem Header="עזרה" />
             </Menu>
@@ -110,7 +112,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="58" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="290" />
+                <ColumnDefinition x:Name="RightDockColumn" Width="290" />
             </Grid.ColumnDefinitions>
 
             <!-- Left tools -->
@@ -192,8 +194,10 @@
                 </Border>
             </Grid>
 
+            <GridSplitter x:Name="DockSplitter" Grid.Column="2" Width="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FF17181A" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1,0,1,0" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="True" Cursor="SizeWE" />
+
             <!-- Right dock panels -->
-            <Border x:Name="RightDock" Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1,0,0,0">
+            <Border x:Name="RightDock" Grid.Column="3" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1,0,0,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="34" />
