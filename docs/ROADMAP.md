@@ -1,6 +1,6 @@
 # CHOTAM 2.0 — Implementation Roadmap
 
-Current phase: Phase 0 — foundation.
+Current status: foundation and an early WPF workspace prototype are in place. Document/page persistence and basic page setup are implemented; zoom and fit-page controls are in progress. The C++20 core, true facing-page spreads, calibrated rulers, and production text layout are not yet implemented.
 
 ## Phase 0 — Repository and build foundation
 
@@ -16,11 +16,15 @@ Acceptance: workspace regions resize correctly; canvas receives remaining availa
 
 ## Phase 2 — Document Core
 
+Prototype status: initial C# document/page/frame models and versioned CHOTAM persistence exist. Physical page dimensions, margins and columns are stored. This is a UI prototype model, not yet the planned independent C++20 Document Core; unit-test coverage is still missing.
+
 Deliverables: document/page/spread/frame/story model; page size, margins and columns; stable IDs for document objects; command-based edit operations.
 
 Acceptance: unit tests cover object creation, geometry, and document invariants.
 
 ## Phase 3 — Canvas and interaction
+
+Prototype status: a single-page WPF canvas, margin/column guides, frame selection/movement, zoom slider and fit-page command have been started. Facing-page spreads, calibrated rulers, pan, tested coordinate transforms and robust resize behavior remain outstanding.
 
 Deliverables: page and spread rendering; zoom, pan, rulers, guides, margins and selection overlays; select, move and resize frames.
 
