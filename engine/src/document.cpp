@@ -1,6 +1,7 @@
 #include "chotam/document.hpp"
 
 #include <cmath>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace chotam {
@@ -9,6 +10,7 @@ std::vector<std::string> Document::validate() const {
     std::vector<std::string> errors;
     if (id.empty()) errors.emplace_back("Document ID must not be empty.");
     if (!page_geometry.is_valid()) errors.emplace_back("Page geometry is invalid.");
+    if (page_count == 0) errors.emplace_back("A document must contain at least one page.");
 
     std::unordered_set<ObjectId> character_style_ids;
     for (const auto& style : character_styles) {
@@ -46,8 +48,8 @@ std::vector<std::string> Document::validate() const {
     for (const auto& frame : text_frames) {
         if (frame.id.empty() || !frame_ids.insert(frame.id).second)
             errors.emplace_back("Text frame IDs must be non-empty and unique.");
-        if (frame.page_index >= 1000000U)
-            errors.emplace_back("Text frame page index is outside supported limits.");
+        if (frame.page_index >= page_count)
+            errors.emplace_back("A text frame references a page outside the document.");
         if (!frame.bounds_pt.is_valid())
             errors.emplace_back("Text frame bounds are invalid.");
         if (!story_ids.contains(frame.story_id))
