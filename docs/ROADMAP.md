@@ -1,6 +1,6 @@
 # CHOTAM 2.0 — Implementation Roadmap
 
-Current status: foundation and an early WPF workspace prototype are in place. Document/page persistence and basic page setup are implemented; zoom and fit-page controls are implemented in the current prototype; facing-page margin parity is implemented, but true facing-page spreads, the C++20 core, calibrated rulers, and production text layout are not yet implemented.
+Current status: foundation and an early WPF workspace prototype are in place. Document/page persistence and basic page setup are implemented; zoom and fit-page controls are implemented in the current prototype; facing-page margin parity is implemented, but true facing-page spreads, the C++20 core, and production text layout are not yet implemented. Horizontal and vertical millimeter ruler implementations are now in the WPF prototype; their runtime alignment still requires Windows validation.
 
 ## Phase 0 — Repository and build foundation
 
@@ -24,7 +24,7 @@ Acceptance: unit tests cover object creation, geometry, and document invariants.
 
 ## Phase 3 — Canvas and interaction
 
-Prototype status: a single-page WPF canvas, margin/column guides, frame selection/movement, zoom slider and fit-page command have been started. Facing-page margin parity has been added, but true two-page spreads, calibrated rulers, pan, tested coordinate transforms and robust resize behavior remain outstanding.
+Prototype status: a single-page WPF canvas, margin/column guides, frame selection/movement, zoom slider and fit-page command have been started. Facing-page margin parity and zoom-/scroll-aware horizontal and vertical millimeter rulers have been implemented in the WPF prototype. True two-page spreads, pan validation, tested coordinate transforms and robust resize behavior remain outstanding.
 
 Deliverables: page and spread rendering; zoom, pan, rulers, guides, margins and selection overlays; select, move and resize frames.
 
