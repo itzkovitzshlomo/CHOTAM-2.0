@@ -312,8 +312,8 @@ public partial class MainWindow : Window
                 AddTextFrameControl(frame);
 
             PageCounterText.Text = $"עמוד 1 מתוך {_document.Pages.Count}";
-            Title = $"CHOTAM 2.0 — {Path.GetFileName(_currentFilePath)}";
-            SetStatus($"המסמך נטען: {Path.GetFileName(_currentFilePath)}");
+            Title = $"CHOTAM 2.0 — {System.IO.Path.GetFileName(_currentFilePath)}";
+            SetStatus($"המסמך נטען: {System.IO.Path.GetFileName(_currentFilePath)}");
         }
         catch (Exception ex)
         {
@@ -354,11 +354,11 @@ public partial class MainWindow : Window
     {
         try
         {
-            _document.Name = Path.GetFileNameWithoutExtension(path);
+            _document.Name = System.IO.Path.GetFileNameWithoutExtension(path);
             DocumentFileService.Save(_document, path);
             _currentFilePath = path;
-            Title = $"CHOTAM 2.0 — {Path.GetFileName(path)}";
-            SetStatus($"המסמך נשמר: {Path.GetFileName(path)}");
+            Title = $"CHOTAM 2.0 — {System.IO.Path.GetFileName(path)}";
+            SetStatus($"המסמך נשמר: {System.IO.Path.GetFileName(path)}");
         }
         catch (Exception ex)
         {
