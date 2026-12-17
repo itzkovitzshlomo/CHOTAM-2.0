@@ -153,7 +153,10 @@
                     <TextBlock Text="  0       10       20       30       40       50       60       70       80       90       100       110       120       130       140       150       160       170 מ״מ"
                                Foreground="#FFB9B9B9" FontSize="10" />
                 </Border>
-                <ScrollViewer x:Name="WorkspaceScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="WorkspaceScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              PreviewMouseLeftButtonDown="WorkspaceScrollViewer_MouseLeftButtonDown"
+                              PreviewMouseMove="WorkspaceScrollViewer_MouseMove"
+                              PreviewMouseLeftButtonUp="WorkspaceScrollViewer_MouseLeftButtonUp">
                     <Grid MinWidth="760" MinHeight="760" Background="#FF3A3B3E">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
