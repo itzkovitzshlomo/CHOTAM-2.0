@@ -9,14 +9,20 @@ remaining verification work.
 
 ## Confirmed Hebrew-aware behavior
 
-1. **Paragraph direction and bidi.** The typography parity documentation explicitly
-   describes RTL, Arabic and bidi support in the main composer. The composition and
-   font layers retain logical text and resolve visual line ordering rather than
-   destructively reversing Hebrew strings.
+1. **Paragraph direction and bidi.** The main composer supports RTL, Arabic and bidi,
+   but the World-Ready paragraph composer setting matters: the parity document states
+   that an IDML paragraph with no Composer setting (including [No paragraph style])
+   imports with World-Ready off, so Hebrew/Arabic text in that paragraph may be set
+   left-to-right. CHOTAM must set and preserve the correct composer/direction in its
+   Hebrew templates rather than assume RTL is automatically enabled for every story.
+   The composition and font layers retain logical text and resolve visual line ordering
+   rather than destructively reversing Hebrew strings.
 2. **Mixed Hebrew/Latin text.** The Arabic/RTL typography documentation explicitly
    lists separate Hebrew/Arabic script runs, resolved shaping direction, language
-   tags, and OpenType shaping behavior. The engine includes Hebrew-aware RTL
-   detection and tests that distinguish Hebrew letters from direction-control marks.
+   tags, OpenType shaping, style-boundary context, and font fallback behavior for
+   combining marks and join controls. It also describes paragraph-level bidi and
+   per-line UAX #9 ordering. These are substantial foundations, but CHOTAM still
+   needs Hebrew-specific regression tests and visual proofing with its chosen fonts.
 3. **Interface direction.** The UI includes Hebrew localization and RTL-aware
    controls. A test verifies that Hebrew interface labels are selectable and
    translated.
@@ -25,13 +31,21 @@ remaining verification work.
    does not incorrectly include intervening unselected text.
 5. **Vowel-point-related behavior exists.** The upstream roadmap records a fix for
    Hebrew drop caps with vowel points, including the effect of a point extending
-   below the drop cap. This is evidence of attention to Hebrew combining marks, but
-   is not by itself proof of every niqqud/trope edge case in long-form composition.
+   below the drop cap. The RTL typography documentation also describes mark anchors
+   and font fallback keeping combining marks with their base face. This is evidence
+   of implemented diacritic handling, but not proof of every niqqud/ta'amim edge case
+   in long-form Hebrew composition.
 
 ## Known limitations to carry into CHOTAM
 
-- The upstream typography parity table marks Arabic/Hebrew support as present but
-  notes remaining limitations, including list bullets and multi-column RTL.
+- The typography parity table rates World-Ready composition as partially matching,
+  not fully equivalent to InDesign. In particular, imported paragraphs without an
+  explicit Composer setting default to non-World-Ready behavior. List numbering and
+  other compatibility details also have documented gaps.
+- The RTL typography document says story column direction is independent of paragraph
+  direction and supports RTL story flow, including span-column bounds. This is a
+  positive implemented capability; it still needs CHOTAM-specific multi-column
+  regression fixtures and must not be confused with proof of every desired book layout.
 - The RTL/Arabic typography documentation describes advanced shaping and direction
   behavior, but some vendor-specific justification/diacritic presets and edge cases
   remain outside full parity.
@@ -77,8 +91,13 @@ fonts merely because they happen to be installed on a developer machine.
 ## Audit conclusion
 
 DesignCraft has genuine Hebrew-aware RTL typography support; it is not merely a UI
-translation claim. It is a credible foundation for CHOTAM's Hebrew text engine.
-However, generic RTL support is not equivalent to complete professional typesetting
-for Hebrew holy books. CHOTAM must preserve upstream behavior and close the specific
-multi-column, niqqud/ta'amim, and book-layout verification gaps before declaring
-production readiness.
+translation claim. It includes script-run shaping, bidi ordering, combining-mark
+handling, RTL story flow, and PDF selection behavior. It is a credible foundation for
+CHOTAM's Hebrew text engine.
+
+Two qualifications are especially important: the correct World-Ready composer and
+paragraph direction must be applied to Hebrew text (they are not guaranteed by a
+default imported paragraph), and generic RTL support is not equivalent to complete
+professional typesetting for Hebrew holy books. CHOTAM must preserve upstream
+behavior, verify niqqud/ta'amim with its fonts, and implement its specific book
+compositions before declaring production readiness.
