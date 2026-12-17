@@ -191,7 +191,7 @@
                     </Grid>
                 </ScrollViewer>
                 <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="10" Background="#CC242528" Padding="8,4" CornerRadius="3">
-                    <TextBlock Text="עמוד 1" Foreground="#FFE0E0E0" FontSize="10" />
+                    <TextBlock x:Name="ActivePageLabel" Text="עמוד 1" Foreground="#FFE0E0E0" FontSize="10" />
                 </Border>
             </Grid>
 
@@ -218,10 +218,26 @@
                                     <TextBlock Text="A — מאסטר ראשי" FlowDirection="RightToLeft" />
                                 </Border>
                                 <TextBlock Text="עמודים" Foreground="{StaticResource MutedTextBrush}" FlowDirection="RightToLeft" Margin="0,0,0,6" />
-                                <WrapPanel>
-                                    <Border Background="#FF44464A" Padding="12" Margin="3"><TextBlock Text="1" /></Border>
-                                    <Border Background="#FF333539" Padding="12" Margin="3"><TextBlock Text="2" /></Border>
-                                </WrapPanel>
+                                <ListBox x:Name="PageList" SelectionChanged="PageList_SelectionChanged"
+                                         Background="Transparent" BorderThickness="0" Foreground="#FFE6E6E6"
+                                         HorizontalContentAlignment="Stretch" MaxHeight="300">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Margin" Value="2" />
+                                            <Setter Property="Padding" Value="9,7" />
+                                            <Setter Property="Background" Value="#FF333539" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                            <Setter Property="BorderBrush" Value="#FF45474B" />
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="#FF4A4032" />
+                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
                                 <Button Content="+ הוסף עמוד" Click="AddPage_Click" Margin="0,12,0,0" />
                             </StackPanel>
                         </TabItem>
