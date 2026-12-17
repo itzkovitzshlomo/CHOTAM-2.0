@@ -19,7 +19,8 @@ public partial class MainWindow : Window
         Zoom
     }
 
-    private readonly DocumentModel _document = DocumentModel.CreateUntitled();
+    private DocumentModel _document = DocumentModel.CreateUntitled();
+    private string? _currentFilePath;
     private WorkspaceTool _activeTool = WorkspaceTool.Selection;
     private Point _dragStart;
     private Border? _framePreview;
@@ -134,10 +135,29 @@ public partial class MainWindow : Window
     private void CreateTextFrame(double left, double top, double width, double height)
     {
         _frameNumber++;
+        var modelFrame = new TextFrameModel
+        {
+            Id = Guid.NewGuid(),
+            X = left,
+            Y = top,
+            Width = Math.Max(50, width),
+            Height = Math.Max(30, height),
+            Text = "הקלד כאן את הטקסט…"
+        };
+        _document.Pages[0].TextFrames.Add(modelFrame);
+        var frame = AddTextFrameControl(modelFrame);
+        frame.Focus();
+        frame.SelectAll();
+        SetStatus($"נוצרה מסגרת טקסט {_frameNumber}. אפשר להקליד בעברית או באנגלית.");
+    }
+
+    private TextBox AddTextFrameControl(TextFrameModel modelFrame)
+    {
+        _frameNumber++;
         var frame = new TextBox
         {
             Name = $"TextFrame{_frameNumber}",
-            Text = "הקלד כאן את הטקסט…",
+            Text = modelFrame.Text,
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
             FlowDirection = FlowDirection.RightToLeft,
@@ -151,39 +171,27 @@ public partial class MainWindow : Window
             Padding = new Thickness(5),
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            ToolTip = "מסגרת טקסט — אפשר לערוך את התוכן"
+            ToolTip = "מסגרת טקסט — אפשר לערוך את התוכן",
+            Tag = modelFrame,
+            IsReadOnly = _activeTool is WorkspaceTool.Selection or WorkspaceTool.DirectSelection,
+            Width = modelFrame.Width,
+            Height = modelFrame.Height
         };
 
-        Canvas.SetLeft(frame, left);
-        Canvas.SetTop(frame, top);
-        frame.Width = Math.Max(50, width);
-        frame.Height = Math.Max(30, height);
+        Canvas.SetLeft(frame, modelFrame.X);
+        Canvas.SetTop(frame, modelFrame.Y);
         PageCanvas.Children.Add(frame);
-        var modelFrame = new TextFrameModel
-        {
-            Id = Guid.NewGuid(),
-            X = left,
-            Y = top,
-            Width = frame.Width,
-            Height = frame.Height,
-            Text = frame.Text
-        };
-        _document.Pages[0].TextFrames.Add(modelFrame);
-        frame.Tag = modelFrame;
-        frame.IsReadOnly = _activeTool is WorkspaceTool.Selection or WorkspaceTool.DirectSelection;
         frame.PreviewMouseLeftButtonDown += TextFrame_PreviewMouseLeftButtonDown;
         frame.PreviewMouseMove += TextFrame_PreviewMouseMove;
         frame.PreviewMouseLeftButtonUp += TextFrame_PreviewMouseLeftButtonUp;
-        _textFrameControls.Add(frame);
         frame.TextChanged += (_, _) => modelFrame.Text = frame.Text;
         frame.SizeChanged += (_, _) =>
         {
             modelFrame.Width = frame.ActualWidth;
             modelFrame.Height = frame.ActualHeight;
         };
-        frame.Focus();
-        frame.SelectAll();
-        SetStatus($"נוצרה מסגרת טקסט {_frameNumber}. אפשר להקליד בעברית או באנגלית.");
+        _textFrameControls.Add(frame);
+        return frame;
     }
 
 
@@ -277,14 +285,88 @@ public partial class MainWindow : Window
     private void NewDocument_Click(object sender, RoutedEventArgs e) =>
         SetStatus("יצירת מסמך חדש — אשף הגדרות מסמך יתווסף בהמשך");
 
-    private void OpenDocument_Click(object sender, RoutedEventArgs e) =>
-        SetStatus("פתיחת מסמך — מנגנון הקבצים עדיין בפיתוח");
+    private void OpenDocument_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "פתיחת מסמך CHOTAM",
+            Filter = "מסמכי CHOTAM (*.chotam)|*.chotam|קובצי JSON (*.json)|*.json",
+            CheckFileExists = true
+        };
 
-    private void SaveDocument_Click(object sender, RoutedEventArgs e) =>
-        SetStatus("שמירה — פורמט המסמך המקורי עדיין בפיתוח");
+        if (dialog.ShowDialog(this) != true)
+            return;
 
-    private void SaveAsDocument_Click(object sender, RoutedEventArgs e) =>
-        SetStatus("שמירה בשם — פורמט המסמך המקורי עדיין בפיתוח");
+        try
+        {
+            var loaded = DocumentFileService.Load(dialog.FileName);
+            _document = loaded;
+            _currentFilePath = dialog.FileName;
+            _textFrameControls.Clear();
+            _selectedFrame = null;
+            _movingFrame = null;
+            _frameNumber = 0;
+            PageCanvas.Children.Clear();
+            AddPageGuides();
+
+            foreach (var frame in _document.Pages[0].TextFrames)
+                AddTextFrameControl(frame);
+
+            PageCounterText.Text = $"עמוד 1 מתוך {_document.Pages.Count}";
+            Title = $"CHOTAM 2.0 — {Path.GetFileName(_currentFilePath)}";
+            SetStatus($"המסמך נטען: {Path.GetFileName(_currentFilePath)}");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"לא ניתן לפתוח את המסמך.\n{ex.Message}", "שגיאה בפתיחת מסמך",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void SaveDocument_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_currentFilePath))
+        {
+            SaveAsDocument_Click(sender, e);
+            return;
+        }
+
+        SaveToPath(_currentFilePath);
+    }
+
+    private void SaveAsDocument_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "שמירת מסמך CHOTAM",
+            Filter = "מסמכי CHOTAM (*.chotam)|*.chotam",
+            DefaultExt = ".chotam",
+            AddExtension = true,
+            FileName = string.IsNullOrWhiteSpace(_document.Name) || _document.Name == "ללא שם"
+                ? "מסמך חדש"
+                : _document.Name
+        };
+
+        if (dialog.ShowDialog(this) == true)
+            SaveToPath(dialog.FileName);
+    }
+
+    private void SaveToPath(string path)
+    {
+        try
+        {
+            DocumentFileService.Save(_document, path);
+            _currentFilePath = path;
+            _document.Name = Path.GetFileNameWithoutExtension(path);
+            Title = $"CHOTAM 2.0 — {Path.GetFileName(path)}";
+            SetStatus($"המסמך נשמר: {Path.GetFileName(path)}");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"לא ניתן לשמור את המסמך.\n{ex.Message}", "שגיאה בשמירת מסמך",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
 
     private void ExportPdf_Click(object sender, RoutedEventArgs e) =>
         SetStatus("ייצוא PDF — מנוע הייצוא עדיין בפיתוח");
