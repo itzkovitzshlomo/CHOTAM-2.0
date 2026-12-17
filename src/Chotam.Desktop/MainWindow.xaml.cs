@@ -49,6 +49,7 @@ public partial class MainWindow : Window
         {
             AddPageGuides();
             RefreshPageList();
+            DrawHorizontalRuler();
         };
         Closing += MainWindow_Closing;
         SetStatus("סביבת העבודה נטענה. בחר בכלי מסגרת טקסט וגרור על העמוד.");
@@ -63,6 +64,104 @@ public partial class MainWindow : Window
         ZoomPercentText.Text = $"{Math.Round(_zoom * 100)}%";
         if (Math.Abs(ZoomSlider.Value - _zoom * 100) > 0.1)
             ZoomSlider.Value = _zoom * 100;
+
+        ScheduleHorizontalRulerRedraw();
+    }
+
+    private void WorkspaceScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e) =>
+        DrawHorizontalRuler();
+
+    private void WorkspaceScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        ScheduleHorizontalRulerRedraw();
+
+    private void ScheduleHorizontalRulerRedraw()
+    {
+        if (!IsLoaded)
+            return;
+
+        Dispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.Loaded,
+            new Action(DrawHorizontalRuler));
+    }
+
+    private void DrawHorizontalRuler()
+    {
+        if (!IsLoaded || HorizontalRulerCanvas is null ||
+            WorkspaceScrollViewer is null || PageSurface is null ||
+            !PageSurface.IsLoaded)
+            return;
+
+        var canvasWidth = Math.Max(0, HorizontalRulerCanvas.ActualWidth);
+        HorizontalRulerCanvas.Children.Clear();
+        if (canvasWidth <= 0)
+            return;
+
+        HorizontalRulerCanvas.Width = canvasWidth;
+        var pageOrigin = PageSurface.TranslatePoint(new Point(0, 0), WorkspaceScrollViewer);
+        var pageWidthMm = _document.PageWidth * 25.4 / 96.0;
+        var dipPerMm = 96.0 / 25.4 * _zoom;
+        var pageRight = pageOrigin.X + pageWidthMm * dipPerMm;
+
+        var baseline = new System.Windows.Shapes.Line
+        {
+            X1 = Math.Max(0, pageOrigin.X),
+            X2 = Math.Min(canvasWidth, pageRight),
+            Y1 = 23.5,
+            Y2 = 23.5,
+            Stroke = new SolidColorBrush(Color.FromRgb(112, 114, 118)),
+            StrokeThickness = 0.7,
+            IsHitTestVisible = false
+        };
+        HorizontalRulerCanvas.Children.Add(baseline);
+
+        var firstMillimeter = Math.Max(0, (int)Math.Ceiling(-pageOrigin.X / dipPerMm));
+        var lastMillimeter = Math.Min((int)Math.Floor(pageWidthMm), (int)Math.Ceiling((canvasWidth - pageOrigin.X) / dipPerMm));
+
+        for (var mm = firstMillimeter; mm <= lastMillimeter; mm++)
+        {
+            var x = pageOrigin.X + mm * dipPerMm;
+            var isMajor = mm % 10 == 0;
+            var isMedium = mm % 5 == 0;
+            var tickHeight = isMajor ? 13 : isMedium ? 8 : 4;
+            var tick = new System.Windows.Shapes.Line
+            {
+                X1 = x,
+                X2 = x,
+                Y1 = 23,
+                Y2 = 23 - tickHeight,
+                Stroke = isMajor
+                    ? new SolidColorBrush(Color.FromRgb(224, 181, 112))
+                    : new SolidColorBrush(Color.FromRgb(145, 147, 151)),
+                StrokeThickness = isMajor ? 1.0 : 0.65,
+                IsHitTestVisible = false
+            };
+            HorizontalRulerCanvas.Children.Add(tick);
+
+            if (isMajor)
+            {
+                var label = new TextBlock
+                {
+                    Text = mm.ToString(),
+                    FontSize = 9,
+                    Foreground = new SolidColorBrush(Color.FromRgb(205, 207, 210)),
+                    IsHitTestVisible = false
+                };
+                Canvas.SetLeft(label, x + 2);
+                Canvas.SetTop(label, 1);
+                HorizontalRulerCanvas.Children.Add(label);
+            }
+        }
+
+        var unitLabel = new TextBlock
+        {
+            Text = "מ״מ",
+            FontSize = 8,
+            Foreground = new SolidColorBrush(Color.FromRgb(164, 166, 170)),
+            IsHitTestVisible = false
+        };
+        Canvas.SetRight(unitLabel, 5);
+        Canvas.SetTop(unitLabel, 8);
+        HorizontalRulerCanvas.Children.Add(unitLabel);
     }
 
     private void ZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -607,6 +706,7 @@ public partial class MainWindow : Window
 
         PageCounterText.Text = $"עמוד {page.Number} מתוך {_document.Pages.Count}";
         ActivePageLabel.Text = $"עמוד {page.Number}";
+        ScheduleHorizontalRulerRedraw();
     }
 
     private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
