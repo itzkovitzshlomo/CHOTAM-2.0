@@ -55,10 +55,15 @@ void test_document_validation() {
     document.paragraph_styles.push_back({"para-1", "Body"});
     document.stories.push_back({"story-1", "Main", {{U"שלום עולם", "para-1", "char-1"}}});
     document.text_frames.push_back({"frame-1", 0, {10, 10, 200, 300}, "story-1", std::nullopt});
+    document.page_count = 1;
     expect(document.validate().empty(), "valid document model passes validation");
 
     document.stories[0].paragraphs[0].paragraph_style_id = "missing";
     expect(!document.validate().empty(), "unknown paragraph style is reported");
+
+    document.stories[0].paragraphs[0].paragraph_style_id = "para-1";
+    document.text_frames[0].page_index = 1;
+    expect(!document.validate().empty(), "frame referencing a missing page is reported");
 }
 }
 
