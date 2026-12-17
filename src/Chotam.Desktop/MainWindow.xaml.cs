@@ -24,6 +24,12 @@ public partial class MainWindow : Window
     private Point _dragStart;
     private Border? _framePreview;
     private int _frameNumber;
+    private readonly List<TextBox> _textFrameControls = [];
+    private TextBox? _movingFrame;
+    private TextBox? _selectedFrame;
+    private Point _movePointerStart;
+    private double _frameStartX;
+    private double _frameStartY;
 
     public MainWindow()
     {
@@ -37,6 +43,8 @@ public partial class MainWindow : Window
     private void SetTool(WorkspaceTool tool, string message)
     {
         _activeTool = tool;
+        foreach (var frame in _textFrameControls)
+            frame.IsReadOnly = tool is WorkspaceTool.Selection or WorkspaceTool.DirectSelection;
         SetStatus(message);
         Mouse.OverrideCursor = tool switch
         {
@@ -160,6 +168,12 @@ public partial class MainWindow : Window
             Text = frame.Text
         };
         _document.Pages[0].TextFrames.Add(modelFrame);
+        frame.Tag = modelFrame;
+        frame.IsReadOnly = _activeTool is WorkspaceTool.Selection or WorkspaceTool.DirectSelection;
+        frame.PreviewMouseLeftButtonDown += TextFrame_PreviewMouseLeftButtonDown;
+        frame.PreviewMouseMove += TextFrame_PreviewMouseMove;
+        frame.PreviewMouseLeftButtonUp += TextFrame_PreviewMouseLeftButtonUp;
+        _textFrameControls.Add(frame);
         frame.TextChanged += (_, _) => modelFrame.Text = frame.Text;
         frame.SizeChanged += (_, _) =>
         {
@@ -169,6 +183,84 @@ public partial class MainWindow : Window
         frame.Focus();
         frame.SelectAll();
         SetStatus($"נוצרה מסגרת טקסט {_frameNumber}. אפשר להקליד בעברית או באנגלית.");
+    }
+
+
+    private void TextFrame_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_activeTool is not (WorkspaceTool.Selection or WorkspaceTool.DirectSelection) || sender is not TextBox frame)
+            return;
+
+        if (_selectedFrame is not null)
+            _selectedFrame.BorderBrush = new SolidColorBrush(Color.FromRgb(213, 138, 50));
+
+        _selectedFrame = frame;
+        frame.BorderBrush = Brushes.DodgerBlue;
+        _movingFrame = frame;
+        _movePointerStart = e.GetPosition(PageCanvas);
+        _frameStartX = Canvas.GetLeft(frame);
+        _frameStartY = Canvas.GetTop(frame);
+        frame.CaptureMouse();
+        e.Handled = true;
+        SetStatus("מסגרת נבחרה — גרור כדי להזיז אותה. Delete למחיקה.");
+    }
+
+    private void TextFrame_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_movingFrame is null || e.LeftButton != MouseButtonState.Pressed)
+            return;
+
+        var current = e.GetPosition(PageCanvas);
+        var dx = current.X - _movePointerStart.X;
+        var dy = current.Y - _movePointerStart.Y;
+        Canvas.SetLeft(_movingFrame, Math.Max(0, _frameStartX + dx));
+        Canvas.SetTop(_movingFrame, Math.Max(0, _frameStartY + dy));
+
+        if (_movingFrame.Tag is TextFrameModel model)
+        {
+            model.X = Canvas.GetLeft(_movingFrame);
+            model.Y = Canvas.GetTop(_movingFrame);
+        }
+    }
+
+    private void TextFrame_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_movingFrame is null)
+            return;
+
+        _movingFrame.ReleaseMouseCapture();
+        _movingFrame = null;
+        e.Handled = true;
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.FocusedElement is TextBox focusedTextBox && !focusedTextBox.IsReadOnly)
+            return;
+
+        if (e.Key == Key.Delete && _selectedFrame is not null)
+        {
+            if (_selectedFrame.Tag is TextFrameModel model)
+                _document.Pages[0].TextFrames.Remove(model);
+            PageCanvas.Children.Remove(_selectedFrame);
+            _textFrameControls.Remove(_selectedFrame);
+            _selectedFrame = null;
+            SetStatus("מסגרת הטקסט נמחקה.");
+            e.Handled = true;
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.V:
+                SetTool(WorkspaceTool.Selection, "כלי בחירה פעיל (V)");
+                e.Handled = true;
+                break;
+            case Key.T:
+                SetTool(WorkspaceTool.TextFrame, "כלי טקסט פעיל (T) — גרור ליצירת מסגרת");
+                e.Handled = true;
+                break;
+        }
     }
 
     private void SelectTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Selection, "כלי בחירה פעיל");
