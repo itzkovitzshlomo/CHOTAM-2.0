@@ -134,7 +134,6 @@ public partial class MainWindow : Window
 
     private void CreateTextFrame(double left, double top, double width, double height)
     {
-        _frameNumber++;
         var modelFrame = new TextFrameModel
         {
             Id = Guid.NewGuid(),
@@ -355,9 +354,9 @@ public partial class MainWindow : Window
     {
         try
         {
+            _document.Name = Path.GetFileNameWithoutExtension(path);
             DocumentFileService.Save(_document, path);
             _currentFilePath = path;
-            _document.Name = Path.GetFileNameWithoutExtension(path);
             Title = $"CHOTAM 2.0 — {Path.GetFileName(path)}";
             SetStatus($"המסמך נשמר: {Path.GetFileName(path)}");
         }
