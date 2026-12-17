@@ -863,13 +863,21 @@ public partial class MainWindow : Window
         if (!_pageViews.TryGetValue(page, out var view))
             return;
 
-        if (!ReferenceEquals(_activePage, page) && _selectedFrame is not null)
+        if (_selectedFrame is not null)
             _selectedFrame.BorderBrush = new SolidColorBrush(Color.FromRgb(213, 138, 50));
         _selectedFrame = null;
         _movingFrame = null;
         _activePage = page;
         PageSurface = view.Surface;
         PageCanvas = view.Canvas;
+
+        _isRefreshingPageList = true;
+        var pageItem = PageList.Items.OfType<ListBoxItem>()
+            .FirstOrDefault(item => ReferenceEquals(item.Tag, page));
+        if (pageItem is not null)
+            PageList.SelectedItem = pageItem;
+        _isRefreshingPageList = false;
+
         PageCounterText.Text = $"עמוד {page.Number} מתוך {_document.Pages.Count}";
         ActivePageLabel.Text = $"עמוד {page.Number}";
         ScheduleHorizontalRulerRedraw();
