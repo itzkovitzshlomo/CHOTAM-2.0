@@ -61,6 +61,7 @@ release. Do not treat it as proof that the CHOTAM migration is complete.
 - [Product requirements](docs/PRODUCT_SPEC.md)
 - [Migration record](docs/MIGRATION-DESIGNCRAFT.md)
 - [Hebrew typesetting audit](docs/HEBREW-TYPESETTING-AUDIT.md)
+- [Dependency and offline-readiness audit](docs/DESIGNCRAFT-DEPENDENCY-AUDIT.md)
 - [Implementation roadmap](docs/ROADMAP.md)
 - [Original WPF UI platform decision (superseded)](docs/architecture/ADR-0001-ui-platform.md)
 - [Rust platform decision](docs/architecture/ADR-0002-rust-platform.md)
