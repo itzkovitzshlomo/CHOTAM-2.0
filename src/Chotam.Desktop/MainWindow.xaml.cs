@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Media;
 
 namespace Chotam.Desktop;
 
@@ -21,6 +22,10 @@ public partial class MainWindow : Window
 
     private DocumentModel _document = DocumentModel.CreateUntitled();
     private PageModel _activePage = null!;
+    private Border PageSurface = null!;
+    private Canvas PageCanvas = null!;
+    private readonly Dictionary<PageModel, (Border Surface, Canvas Canvas)> _pageViews = [];
+    private readonly Dictionary<TextBox, PageModel> _frameOwners = [];
     private bool _isRefreshingPageList;
     private bool _isDirty;
     private string? _currentFilePath;
@@ -61,7 +66,8 @@ public partial class MainWindow : Window
     private void ApplyZoom(double percent)
     {
         _zoom = Math.Clamp(percent / 100.0, 0.25, 2.0);
-        PageSurface.LayoutTransform = new ScaleTransform(_zoom, _zoom);
+        foreach (var view in _pageViews.Values)
+            view.Surface.LayoutTransform = new ScaleTransform(_zoom, _zoom);
         ZoomPercentText.Text = $"{Math.Round(_zoom * 100)}%";
         if (Math.Abs(ZoomSlider.Value - _zoom * 100) > 0.1)
             ZoomSlider.Value = _zoom * 100;
@@ -324,9 +330,9 @@ public partial class MainWindow : Window
         };
     }
 
-    private void AddPageGuides()
+    private void AddPageGuides(PageModel page, Canvas canvas)
     {
-        var isRightHandPage = _activePage.Number % 2 == 1;
+        var isRightHandPage = page.Number % 2 == 1;
         var leftMargin = _document.FacingPages && !isRightHandPage
             ? _document.MarginOutside : _document.MarginInside;
         var rightMargin = _document.FacingPages && !isRightHandPage
@@ -345,7 +351,7 @@ public partial class MainWindow : Window
         };
         Canvas.SetLeft(marginGuide, leftMargin);
         Canvas.SetTop(marginGuide, _document.MarginTop);
-        PageCanvas.Children.Add(marginGuide);
+        canvas.Children.Add(marginGuide);
 
         var columnWidth = (contentWidth - (_document.Columns - 1) * _document.ColumnGutter) / _document.Columns;
         for (var i = 1; i < _document.Columns; i++)
@@ -362,12 +368,13 @@ public partial class MainWindow : Window
                 StrokeDashArray = new DoubleCollection { 2, 3 },
                 IsHitTestVisible = false
             };
-            PageCanvas.Children.Add(separator);
+            canvas.Children.Add(separator);
         }
     }
 
     private void PageCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (sender is Canvas canvas) ActivatePageView(canvas);
         if (_activeTool != WorkspaceTool.TextFrame)
             return;
 
@@ -388,6 +395,7 @@ public partial class MainWindow : Window
 
     private void PageCanvas_MouseMove(object sender, MouseEventArgs e)
     {
+        if (sender is Canvas canvas) ActivatePageView(canvas);
         if (_framePreview is null || e.LeftButton != MouseButtonState.Pressed)
             return;
 
@@ -402,6 +410,7 @@ public partial class MainWindow : Window
 
     private void PageCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (sender is Canvas canvas) ActivatePageView(canvas);
         if (_framePreview is null)
             return;
 
@@ -438,13 +447,13 @@ public partial class MainWindow : Window
         };
         _activePage.TextFrames.Add(modelFrame);
         MarkDirty();
-        var frame = AddTextFrameControl(modelFrame);
+        var frame = AddTextFrameControl(modelFrame, _activePage, PageCanvas);
         frame.Focus();
         frame.SelectAll();
         SetStatus($"נוצרה מסגרת טקסט {_frameNumber}. אפשר להקליד בעברית או באנגלית.");
     }
 
-    private TextBox AddTextFrameControl(TextFrameModel modelFrame)
+    private TextBox AddTextFrameControl(TextFrameModel modelFrame, PageModel ownerPage, Canvas ownerCanvas)
     {
         _frameNumber++;
         var frame = new TextBox
@@ -473,7 +482,7 @@ public partial class MainWindow : Window
 
         Canvas.SetLeft(frame, modelFrame.X);
         Canvas.SetTop(frame, modelFrame.Y);
-        PageCanvas.Children.Add(frame);
+        ownerCanvas.Children.Add(frame);
         frame.PreviewMouseLeftButtonDown += TextFrame_PreviewMouseLeftButtonDown;
         frame.PreviewMouseMove += TextFrame_PreviewMouseMove;
         frame.PreviewMouseLeftButtonUp += TextFrame_PreviewMouseLeftButtonUp;
@@ -484,6 +493,7 @@ public partial class MainWindow : Window
             modelFrame.Height = frame.ActualHeight;
         };
         _textFrameControls.Add(frame);
+        _frameOwners[frame] = ownerPage;
         return frame;
     }
 
@@ -492,6 +502,7 @@ public partial class MainWindow : Window
     {
         if (_activeTool is not (WorkspaceTool.Selection or WorkspaceTool.DirectSelection) || sender is not TextBox frame)
             return;
+        if (_frameOwners.TryGetValue(frame, out var ownerPage)) ActivatePageView(ownerPage);
 
         if (_selectedFrame is not null)
             _selectedFrame.BorderBrush = new SolidColorBrush(Color.FromRgb(213, 138, 50));
@@ -512,7 +523,9 @@ public partial class MainWindow : Window
         if (_movingFrame is null || e.LeftButton != MouseButtonState.Pressed)
             return;
 
-        var current = e.GetPosition(PageCanvas);
+        var ownerCanvas = FindOwningCanvas(_movingFrame);
+        if (ownerCanvas is null) return;
+        var current = e.GetPosition(ownerCanvas);
         var dx = current.X - _movePointerStart.X;
         var dy = current.Y - _movePointerStart.Y;
         Canvas.SetLeft(_movingFrame, Math.Max(0, _frameStartX + dx));
@@ -543,9 +556,11 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Delete && _selectedFrame is not null)
         {
-            if (_selectedFrame.Tag is TextFrameModel model)
-                _activePage.TextFrames.Remove(model);
-            PageCanvas.Children.Remove(_selectedFrame);
+            if (_selectedFrame.Tag is TextFrameModel model && _frameOwners.TryGetValue(_selectedFrame, out var ownerPage))
+                ownerPage.TextFrames.Remove(model);
+            var ownerCanvas = FindOwningCanvas(_selectedFrame);
+            ownerCanvas?.Children.Remove(_selectedFrame);
+            _frameOwners.Remove(_selectedFrame);
             _textFrameControls.Remove(_selectedFrame);
             _selectedFrame = null;
             MarkDirty();
@@ -734,10 +749,6 @@ public partial class MainWindow : Window
         _document.ColumnGutter = dialog.ColumnGutter;
 
         DocumentFileService.ValidateLayout(_document);
-        PageSurface.Width = _document.PageWidth;
-        PageSurface.Height = _document.PageHeight;
-        PageCanvas.Width = _document.PageWidth;
-        PageCanvas.Height = _document.PageHeight;
         SelectPage(_activePage);
         MarkDirty();
         SetStatus("הגדרות העמוד עודכנו. יש לשמור את המסמך כדי לשמור את השינויים.");
@@ -779,21 +790,55 @@ public partial class MainWindow : Window
             return;
 
         _activePage = page;
-        PageSurface.Width = _document.PageWidth;
-        PageSurface.Height = _document.PageHeight;
-        PageCanvas.Width = _document.PageWidth;
-        PageCanvas.Height = _document.PageHeight;
-        _textFrameControls.Clear();
         _selectedFrame = null;
         _movingFrame = null;
-        PageCanvas.Children.Clear();
-        AddPageGuides();
+        _textFrameControls.Clear();
+        _frameOwners.Clear();
+        _pageViews.Clear();
+        SpreadHost.Children.Clear();
 
-        foreach (var frame in _activePage.TextFrames)
-            AddTextFrameControl(frame);
+        // Hebrew books open from the right: odd page on the right, following even page on the left.
+        var firstIndex = ((page.Number - 1) / 2) * 2;
+        var spreadPages = _document.Pages.Skip(firstIndex).Take(2).ToList();
+        foreach (var spreadPage in spreadPages)
+        {
+            var canvas = new Canvas
+            {
+                Width = _document.PageWidth,
+                Height = _document.PageHeight,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Background = Brushes.Transparent,
+                ClipToBounds = true
+            };
+            canvas.MouseLeftButtonDown += PageCanvas_MouseLeftButtonDown;
+            canvas.MouseMove += PageCanvas_MouseMove;
+            canvas.MouseLeftButtonUp += PageCanvas_MouseLeftButtonUp;
 
-        var selectedItem = PageList.Items
-            .OfType<ListBoxItem>()
+            var surface = new Border
+            {
+                Width = _document.PageWidth,
+                Height = _document.PageHeight,
+                Background = new SolidColorBrush(Color.FromRgb(253, 252, 248)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(23, 23, 23)),
+                BorderThickness = new Thickness(1),
+                Margin = new Thickness(12),
+                Effect = (System.Windows.Media.Effects.DropShadowEffect)FindResource(SystemParameters.DropShadowKey),
+                LayoutTransform = new ScaleTransform(_zoom, _zoom),
+                Child = canvas
+            };
+
+            var column = spreadPage.Number % 2 == 1 ? 2 : 0;
+            Grid.SetColumn(surface, column);
+            SpreadHost.Children.Add(surface);
+            _pageViews[spreadPage] = (surface, canvas);
+            AddPageGuides(spreadPage, canvas);
+            foreach (var frame in spreadPage.TextFrames)
+                AddTextFrameControl(frame, spreadPage, canvas);
+        }
+
+        ActivatePageView(page);
+        var selectedItem = PageList.Items.OfType<ListBoxItem>()
             .FirstOrDefault(item => ReferenceEquals(item.Tag, page));
         if (selectedItem is not null)
             PageList.SelectedItem = selectedItem;
@@ -801,6 +846,34 @@ public partial class MainWindow : Window
         PageCounterText.Text = $"עמוד {page.Number} מתוך {_document.Pages.Count}";
         ActivePageLabel.Text = $"עמוד {page.Number}";
         ScheduleHorizontalRulerRedraw();
+    }
+
+    private void ActivatePageView(Canvas canvas)
+    {
+        var owner = _pageViews.FirstOrDefault(pair => ReferenceEquals(pair.Value.Canvas, canvas));
+        if (owner.Key is not null)
+            ActivatePageView(owner.Key);
+    }
+
+    private void ActivatePageView(PageModel page)
+    {
+        if (!_pageViews.TryGetValue(page, out var view))
+            return;
+
+        _activePage = page;
+        PageSurface = view.Surface;
+        PageCanvas = view.Canvas;
+        PageCounterText.Text = $"עמוד {page.Number} מתוך {_document.Pages.Count}";
+        ActivePageLabel.Text = $"עמוד {page.Number}";
+        ScheduleHorizontalRulerRedraw();
+    }
+
+    private static Canvas? FindOwningCanvas(DependencyObject element)
+    {
+        DependencyObject? current = element;
+        while (current is not null && current is not Canvas)
+            current = VisualTreeHelper.GetParent(current);
+        return current as Canvas;
     }
 
     private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
