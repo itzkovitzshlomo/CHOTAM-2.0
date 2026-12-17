@@ -282,7 +282,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var fit = Math.Min(availableWidth / _document.PageWidth, availableHeight / _document.PageHeight) * 100;
+        var spreadWidth = _document.PageWidth * 2 + 96;
+        var fit = Math.Min(availableWidth / spreadWidth, availableHeight / (_document.PageHeight + 70)) * 100;
         ApplyZoom(Math.Clamp(fit, 25, 200));
         SetStatus($"העמוד הותאם לחלון העבודה ({Math.Round(_zoom * 100)}%).");
     }
@@ -862,6 +863,10 @@ public partial class MainWindow : Window
         if (!_pageViews.TryGetValue(page, out var view))
             return;
 
+        if (!ReferenceEquals(_activePage, page) && _selectedFrame is not null)
+            _selectedFrame.BorderBrush = new SolidColorBrush(Color.FromRgb(213, 138, 50));
+        _selectedFrame = null;
+        _movingFrame = null;
         _activePage = page;
         PageSurface = view.Surface;
         PageCanvas = view.Canvas;
