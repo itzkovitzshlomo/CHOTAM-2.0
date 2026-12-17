@@ -855,6 +855,25 @@ public partial class MainWindow : Window
                 AddTextFrameControl(frame, spreadPage, canvas);
         }
 
+        // Keep the facing-page composition visually complete when the last spread has an uncreated page.
+        if (spreadPages.Count == 1 && spreadPages[0].Number % 2 == 1)
+        {
+            var blankLeftPage = new Border
+            {
+                Width = _document.PageWidth,
+                Height = _document.PageHeight,
+                Background = new SolidColorBrush(Color.FromRgb(253, 252, 248)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(23, 23, 23)),
+                BorderThickness = new Thickness(1),
+                Margin = new Thickness(12),
+                Effect = (System.Windows.Media.Effects.DropShadowEffect)FindResource(SystemParameters.DropShadowKey),
+                LayoutTransform = new ScaleTransform(_zoom, _zoom),
+                IsHitTestVisible = false
+            };
+            Grid.SetColumn(blankLeftPage, 0);
+            SpreadHost.Children.Add(blankLeftPage);
+        }
+
         ActivatePageView(page);
         var selectedItem = PageList.Items.OfType<ListBoxItem>()
             .FirstOrDefault(item => ReferenceEquals(item.Tag, page));
