@@ -9,12 +9,13 @@ public sealed class DocumentSetupDialog : Window
     private const double DipsPerCm = 96.0 / 2.54;
     private readonly Dictionary<string, TextBox> _fields = [];
     private readonly ComboBox _columns = new();
+    private readonly CheckBox _facingPages = new() { Content = "מסמך עם עמודים ניצבים (שוליים פנימיים מתחלפים)", Margin = new Thickness(0, 12, 0, 0) };
 
     public DocumentSetupDialog(DocumentModel document)
     {
         Title = "הגדרות מסמך";
         Width = 430;
-        Height = 620;
+        Height = 660;
         MinWidth = 400;
         MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -34,6 +35,7 @@ public sealed class DocumentSetupDialog : Window
         _columns.Items.Add("שני טורים");
         for (var i = 3; i <= 8; i++) _columns.Items.Add($"{i} טורים");
         _columns.SelectedIndex = Math.Clamp(document.Columns - 1, 0, 7);
+        _facingPages.IsChecked = document.FacingPages;
 
         var root = new DockPanel { Margin = new Thickness(22) };
         var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 16, 0, 0) };
@@ -64,6 +66,7 @@ public sealed class DocumentSetupDialog : Window
         colRow.Children.Add(_columns);
         panel.Children.Add(colRow);
         AddEditorRow(panel, "רווח בין טורים (ס״מ)", "gutter");
+        panel.Children.Add(_facingPages);
         panel.Children.Add(new TextBlock { Text = "המידות נשמרות במסמך ומומרות ליחידות תצוגה מדויקות של Windows.", TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.DimGray, Margin = new Thickness(0, 12, 0, 0) });
         root.Children.Add(panel);
         Content = root;
@@ -123,6 +126,7 @@ public sealed class DocumentSetupDialog : Window
         MarginInside = inside * DipsPerCm;
         MarginOutside = outside * DipsPerCm;
         Columns = columns;
+        FacingPages = _facingPages.IsChecked == true;
         ColumnGutter = gutter * DipsPerCm;
         DialogResult = true;
     }
@@ -141,5 +145,6 @@ public sealed class DocumentSetupDialog : Window
     public double MarginInside { get; private set; }
     public double MarginOutside { get; private set; }
     public int Columns { get; private set; }
+    public bool FacingPages { get; private set; }
     public double ColumnGutter { get; private set; }
 }
