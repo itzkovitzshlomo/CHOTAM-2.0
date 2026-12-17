@@ -17,6 +17,12 @@ resolved dependency graph, SPDX/SBOM, vulnerability scan, or offline build test.
   egui UI, and MCP.
 - The desktop app uses egui/eframe and native platform integrations including
   file dialogs, clipboard access, and Windows-specific support crates.
+- A committed `Cargo.lock` pins the resolved dependency graph and includes checksums
+  for crates.io packages; this is necessary for reproducibility but does not vendor
+  their source archives.
+- Upstream `ASSETS.md` lists non-code assets and says `cargo xtask assets` validates
+  that every asset file is attributed. The upstream `NOTICE`, `LICENSE-MIT`,
+  `LICENSE-APACHE`, and asset-specific license files must accompany retained content.
 
 ## Git dependencies that need special handling
 
