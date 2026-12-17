@@ -10,12 +10,21 @@
 
 namespace chotam {
 
+struct ComposedVisualRun {
+    // Logical source range; visual_runs themselves are stored in visual order.
+    std::size_t start_codepoint{};
+    std::size_t length_codepoints{};
+    TextDirection direction{TextDirection::LeftToRight};
+    double x_offset_pt{};
+    ShapedRun shaped;
+};
+
 struct ComposedLine {
     // Half-open range in the original logical UTF-32 paragraph.
     std::size_t start_codepoint{};
     std::size_t length_codepoints{};
     double advance_width_pt{};
-    ShapedRun shaped;
+    std::vector<ComposedVisualRun> visual_runs;
 };
 
 struct LineComposition {
@@ -26,10 +35,9 @@ struct LineComposition {
 
 class LineComposer {
 public:
-    // Initial implementation composes a single-direction paragraph using ICU
-    // legal line-break opportunities and HarfBuzz-measured candidate widths.
-    // Mixed-direction paragraphs and font fallback are intentionally rejected
-    // until visual-run composition is implemented.
+    // Composes paragraphs containing mixed-direction text. ICU determines
+    // visual BiDi runs and legal break points; HarfBuzz shapes each run.
+    // direction is the paragraph base direction and may be Auto.
     [[nodiscard]] static LineComposition compose(
         std::u32string_view paragraph,
         hb_font_t* font,
