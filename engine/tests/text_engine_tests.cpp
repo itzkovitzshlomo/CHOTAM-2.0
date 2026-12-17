@@ -1,5 +1,6 @@
 #include "chotam/text_analysis.hpp"
 #include "chotam/shaping.hpp"
+#include "chotam/line_composer.hpp"
 
 #include <cstdlib>
 #include <algorithm>
@@ -94,7 +95,28 @@ void test_harfbuzz_shapes_hebrew_when_font_is_available() {
     const auto shaped = chotam::TextShaper::shape(
         U"שָׁלוֹם", font, 11.0, chotam::TextDirection::RightToLeft, "he");
     expect(!shaped.glyphs.empty(), "HarfBuzz returns glyphs for vocalized Hebrew");
+
     expect(shaped.advance_width_pt > 0.0, "HarfBuzz returns positive horizontal advance");
+
+    const std::u32string paragraph = U"שלום עולם שלום עולם";
+    const auto whole = chotam::TextShaper::shape(
+        paragraph, font, 11.0, chotam::TextDirection::RightToLeft, "he");
+    const auto composed = chotam::LineComposer::compose(
+        paragraph, font, 11.0, whole.advance_width_pt * 0.55,
+        chotam::TextDirection::RightToLeft, "he");
+    expect(composed.lines.size() > 1, "line composer wraps text using measured glyph widths");
+    expect(composed.consumed_codepoints == paragraph.size(),
+           "line composer consumes the complete logical paragraph");
+    std::size_t expected_start = 0;
+    for (const auto& line : composed.lines) {
+        expect(line.start_codepoint == expected_start,
+               "composed line ranges are contiguous in source order");
+        expect(line.length_codepoints > 0, "composed line has source text");
+        expect(line.advance_width_pt > 0.0, "composed line stores measured glyph width");
+        expected_start += line.length_codepoints;
+    }
+    expect(expected_start == paragraph.size(),
+           "composed lines preserve the complete source range");
 
     hb_font_destroy(font);
     hb_face_destroy(face);
