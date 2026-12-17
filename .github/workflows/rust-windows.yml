@@ -1,0 +1,53 @@
+name: Rust Windows baseline
+
+on:
+  push:
+    branches:
+      - integration/designcraft-rust-base
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test pinned Rust desktop foundation
+    runs-on: windows-latest
+    steps:
+      - name: Check out CHOTAM and initialize DesignCraft
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.95.0
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            third_party/designcraft -> third_party/designcraft/target
+
+      - name: Verify pinned upstream revision
+        shell: pwsh
+        run: |
+          $actual = (git -C third_party/designcraft rev-parse HEAD).Trim()
+          $expected = "6c5727d6499fdd4fd81f3db07cb0da038f302c87"
+          if ($actual -ne $expected) {
+            throw "Unexpected DesignCraft revision: $actual"
+          }
+
+      - name: Build desktop application
+        run: cargo build --locked --release --manifest-path third_party/designcraft/Cargo.toml -p designcraft
+
+      - name: Test Hebrew-aware composition, engine, and PDF crates
+        run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml -p designcraft-compose -p designcraft-engine -p designcraft-pdf
