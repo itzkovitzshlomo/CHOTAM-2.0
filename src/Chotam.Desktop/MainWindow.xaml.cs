@@ -20,6 +20,8 @@ public partial class MainWindow : Window
     }
 
     private DocumentModel _document = DocumentModel.CreateUntitled();
+    private PageModel _activePage = null!;
+    private bool _isRefreshingPageList;
     private string? _currentFilePath;
     private WorkspaceTool _activeTool = WorkspaceTool.Selection;
     private Point _dragStart;
@@ -36,7 +38,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += (_, _) => AddPageGuides();
+        _activePage = _document.Pages[0];
+        Loaded += (_, _) =>
+        {
+            AddPageGuides();
+            RefreshPageList();
+        };
         SetStatus("סביבת העבודה נטענה. בחר בכלי מסגרת טקסט וגרור על העמוד.");
     }
 
@@ -143,7 +150,7 @@ public partial class MainWindow : Window
             Height = Math.Max(30, height),
             Text = "הקלד כאן את הטקסט…"
         };
-        _document.Pages[0].TextFrames.Add(modelFrame);
+        _activePage.TextFrames.Add(modelFrame);
         var frame = AddTextFrameControl(modelFrame);
         frame.Focus();
         frame.SelectAll();
@@ -249,7 +256,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.Delete && _selectedFrame is not null)
         {
             if (_selectedFrame.Tag is TextFrameModel model)
-                _document.Pages[0].TextFrames.Remove(model);
+                _activePage.TextFrames.Remove(model);
             PageCanvas.Children.Remove(_selectedFrame);
             _textFrameControls.Remove(_selectedFrame);
             _selectedFrame = null;
@@ -281,8 +288,18 @@ public partial class MainWindow : Window
     private void HandTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Hand, "כלי יד נבחר — גרירת משטח העבודה תתווסף בהמשך");
     private void ZoomTool_Click(object sender, RoutedEventArgs e) => SetTool(WorkspaceTool.Zoom, "כלי זום נבחר — שינוי קנה מידה יתווסף בהמשך");
 
-    private void NewDocument_Click(object sender, RoutedEventArgs e) =>
-        SetStatus("יצירת מסמך חדש — אשף הגדרות מסמך יתווסף בהמשך");
+    private void NewDocument_Click(object sender, RoutedEventArgs e)
+    {
+        _document = DocumentModel.CreateUntitled();
+        _currentFilePath = null;
+        _frameNumber = 0;
+        _selectedFrame = null;
+        _movingFrame = null;
+        Title = "CHOTAM 2.0 — מסמך חדש";
+        RefreshPageList();
+        SelectPage(_document.Pages[0]);
+        SetStatus("נוצר מסמך חדש.");
+    }
 
     private void OpenDocument_Click(object sender, RoutedEventArgs e)
     {
@@ -301,17 +318,11 @@ public partial class MainWindow : Window
             var loaded = DocumentFileService.Load(dialog.FileName);
             _document = loaded;
             _currentFilePath = dialog.FileName;
-            _textFrameControls.Clear();
             _selectedFrame = null;
             _movingFrame = null;
             _frameNumber = 0;
-            PageCanvas.Children.Clear();
-            AddPageGuides();
-
-            foreach (var frame in _document.Pages[0].TextFrames)
-                AddTextFrameControl(frame);
-
-            PageCounterText.Text = $"עמוד 1 מתוך {_document.Pages.Count}";
+            RefreshPageList();
+            SelectPage(_document.Pages[0]);
             Title = $"CHOTAM 2.0 — {System.IO.Path.GetFileName(_currentFilePath)}";
             SetStatus($"המסמך נטען: {System.IO.Path.GetFileName(_currentFilePath)}");
         }
@@ -378,8 +389,65 @@ public partial class MainWindow : Window
     private void AddPage_Click(object sender, RoutedEventArgs e)
     {
         var page = _document.AddPage();
-        PageCounterText.Text = $"עמוד 1 מתוך {_document.Pages.Count}";
-        SetStatus($"נוסף עמוד {page.Number} למודל המסמך. הצגת עמודים נוספים על המשטח תתווסף בשלב הבא.");
+        RefreshPageList();
+        SelectPage(page);
+        SetStatus($"נוסף עמוד {page.Number}.");
+    }
+
+    private void RefreshPageList()
+    {
+        _isRefreshingPageList = true;
+        PageList.Items.Clear();
+
+        foreach (var page in _document.Pages)
+        {
+            PageList.Items.Add(new ListBoxItem
+            {
+                Content = $"עמוד {page.Number}",
+                Tag = page
+            });
+        }
+
+        var selectedItem = PageList.Items
+            .OfType<ListBoxItem>()
+            .FirstOrDefault(item => ReferenceEquals(item.Tag, _activePage));
+        PageList.SelectedItem = selectedItem;
+        _isRefreshingPageList = false;
+    }
+
+    private void SelectPage(PageModel page)
+    {
+        if (!_document.Pages.Contains(page))
+            return;
+
+        _activePage = page;
+        _textFrameControls.Clear();
+        _selectedFrame = null;
+        _movingFrame = null;
+        PageCanvas.Children.Clear();
+        AddPageGuides();
+
+        foreach (var frame in _activePage.TextFrames)
+            AddTextFrameControl(frame);
+
+        var selectedItem = PageList.Items
+            .OfType<ListBoxItem>()
+            .FirstOrDefault(item => ReferenceEquals(item.Tag, page));
+        if (selectedItem is not null)
+            PageList.SelectedItem = selectedItem;
+
+        PageCounterText.Text = $"עמוד {page.Number} מתוך {_document.Pages.Count}";
+        ActivePageLabel.Text = $"עמוד {page.Number}";
+    }
+
+    private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isRefreshingPageList || PageList.SelectedItem is not ListBoxItem item ||
+            item.Tag is not PageModel page || ReferenceEquals(page, _activePage))
+            return;
+
+        SelectPage(page);
+        SetStatus($"נבחר עמוד {page.Number}.");
     }
 
 
