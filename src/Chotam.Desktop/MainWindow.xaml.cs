@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private DocumentModel _document = DocumentModel.CreateUntitled();
     private PageModel _activePage = null!;
     private bool _isRefreshingPageList;
+    private bool _isDirty;
     private string? _currentFilePath;
     private WorkspaceTool _activeTool = WorkspaceTool.Selection;
     private Point _dragStart;
@@ -44,10 +45,39 @@ public partial class MainWindow : Window
             AddPageGuides();
             RefreshPageList();
         };
+        Closing += MainWindow_Closing;
         SetStatus("סביבת העבודה נטענה. בחר בכלי מסגרת טקסט וגרור על העמוד.");
     }
 
     private void SetStatus(string message) => StatusText.Text = message;
+
+    private void MarkDirty()
+    {
+        if (_isDirty) return;
+        _isDirty = true;
+        UpdateWindowTitle();
+    }
+
+    private void UpdateWindowTitle()
+    {
+        var name = string.IsNullOrWhiteSpace(_currentFilePath) ? _document.Name : System.IO.Path.GetFileName(_currentFilePath);
+        Title = $"CHOTAM 2.0 — {name}{(_isDirty ? " *" : string.Empty)}";
+    }
+
+    private bool ConfirmDiscardOrSaveChanges()
+    {
+        if (!_isDirty) return true;
+        var answer = MessageBox.Show(this, "יש במסמך שינויים שטרם נשמרו. האם לשמור אותם לפני שממשיכים?",
+            "שינויים שלא נשמרו", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.Yes);
+        if (answer == MessageBoxResult.Cancel) return false;
+        if (answer == MessageBoxResult.No) return true;
+        return string.IsNullOrWhiteSpace(_currentFilePath) ? SaveAsDocument() : SaveToPath(_currentFilePath);
+    }
+
+    private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!ConfirmDiscardOrSaveChanges()) e.Cancel = true;
+    }
 
     private void SetTool(WorkspaceTool tool, string message)
     {
@@ -151,6 +181,7 @@ public partial class MainWindow : Window
             Text = "הקלד כאן את הטקסט…"
         };
         _activePage.TextFrames.Add(modelFrame);
+        MarkDirty();
         var frame = AddTextFrameControl(modelFrame);
         frame.Focus();
         frame.SelectAll();
@@ -190,7 +221,7 @@ public partial class MainWindow : Window
         frame.PreviewMouseLeftButtonDown += TextFrame_PreviewMouseLeftButtonDown;
         frame.PreviewMouseMove += TextFrame_PreviewMouseMove;
         frame.PreviewMouseLeftButtonUp += TextFrame_PreviewMouseLeftButtonUp;
-        frame.TextChanged += (_, _) => modelFrame.Text = frame.Text;
+        frame.TextChanged += (_, _) => { if (modelFrame.Text == frame.Text) return; modelFrame.Text = frame.Text; MarkDirty(); };
         frame.SizeChanged += (_, _) =>
         {
             modelFrame.Width = frame.ActualWidth;
@@ -235,6 +266,7 @@ public partial class MainWindow : Window
         {
             model.X = Canvas.GetLeft(_movingFrame);
             model.Y = Canvas.GetTop(_movingFrame);
+            MarkDirty();
         }
     }
 
@@ -260,6 +292,7 @@ public partial class MainWindow : Window
             PageCanvas.Children.Remove(_selectedFrame);
             _textFrameControls.Remove(_selectedFrame);
             _selectedFrame = null;
+            MarkDirty();
             SetStatus("מסגרת הטקסט נמחקה.");
             e.Handled = true;
             return;
@@ -290,12 +323,14 @@ public partial class MainWindow : Window
 
     private void NewDocument_Click(object sender, RoutedEventArgs e)
     {
+        if (!ConfirmDiscardOrSaveChanges()) return;
         _document = DocumentModel.CreateUntitled();
         _currentFilePath = null;
         _frameNumber = 0;
         _selectedFrame = null;
         _movingFrame = null;
-        Title = "CHOTAM 2.0 — מסמך חדש";
+        _isDirty = false;
+        UpdateWindowTitle();
         RefreshPageList();
         SelectPage(_document.Pages[0]);
         SetStatus("נוצר מסמך חדש.");
@@ -312,18 +347,20 @@ public partial class MainWindow : Window
 
         if (dialog.ShowDialog(this) != true)
             return;
+        if (!ConfirmDiscardOrSaveChanges()) return;
 
         try
         {
             var loaded = DocumentFileService.Load(dialog.FileName);
             _document = loaded;
             _currentFilePath = dialog.FileName;
+            _isDirty = false;
             _selectedFrame = null;
             _movingFrame = null;
             _frameNumber = 0;
             RefreshPageList();
             SelectPage(_document.Pages[0]);
-            Title = $"CHOTAM 2.0 — {System.IO.Path.GetFileName(_currentFilePath)}";
+            UpdateWindowTitle();
             SetStatus($"המסמך נטען: {System.IO.Path.GetFileName(_currentFilePath)}");
         }
         catch (Exception ex)
@@ -344,7 +381,9 @@ public partial class MainWindow : Window
         SaveToPath(_currentFilePath);
     }
 
-    private void SaveAsDocument_Click(object sender, RoutedEventArgs e)
+    private void SaveAsDocument_Click(object sender, RoutedEventArgs e) => SaveAsDocument();
+
+    private bool SaveAsDocument()
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
@@ -357,24 +396,26 @@ public partial class MainWindow : Window
                 : _document.Name
         };
 
-        if (dialog.ShowDialog(this) == true)
-            SaveToPath(dialog.FileName);
+        return dialog.ShowDialog(this) == true && SaveToPath(dialog.FileName);
     }
 
-    private void SaveToPath(string path)
+    private bool SaveToPath(string path)
     {
         try
         {
             _document.Name = System.IO.Path.GetFileNameWithoutExtension(path);
             DocumentFileService.Save(_document, path);
             _currentFilePath = path;
-            Title = $"CHOTAM 2.0 — {System.IO.Path.GetFileName(path)}";
+            _isDirty = false;
+            UpdateWindowTitle();
             SetStatus($"המסמך נשמר: {System.IO.Path.GetFileName(path)}");
+            return true;
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, $"לא ניתן לשמור את המסמך.\n{ex.Message}", "שגיאה בשמירת מסמך",
                 MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
         }
     }
 
@@ -389,6 +430,7 @@ public partial class MainWindow : Window
     private void AddPage_Click(object sender, RoutedEventArgs e)
     {
         var page = _document.AddPage();
+        MarkDirty();
         RefreshPageList();
         SelectPage(page);
         SetStatus($"נוסף עמוד {page.Number}.");
