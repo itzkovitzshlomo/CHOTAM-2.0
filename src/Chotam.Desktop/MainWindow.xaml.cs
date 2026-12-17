@@ -100,8 +100,7 @@ public partial class MainWindow : Window
     private void DrawHorizontalRuler()
     {
         if (!IsLoaded || HorizontalRulerCanvas is null ||
-            WorkspaceScrollViewer is null || PageSurface is null ||
-            !PageSurface.IsLoaded)
+            WorkspaceScrollViewer is null || _pageViews.Count == 0)
             return;
 
         var canvasWidth = Math.Max(0, HorizontalRulerCanvas.ActualWidth);
@@ -110,58 +109,75 @@ public partial class MainWindow : Window
             return;
 
         HorizontalRulerCanvas.Width = canvasWidth;
-        var pageOrigin = PageSurface.TranslatePoint(new Point(0, 0), WorkspaceScrollViewer);
-        var pageWidthMm = _document.PageWidth * 25.4 / 96.0;
         var dipPerMm = 96.0 / 25.4 * _zoom;
-        var pageRight = pageOrigin.X + pageWidthMm * dipPerMm;
+        var pageWidthMm = _document.PageWidth * 25.4 / 96.0;
 
-        var baseline = new System.Windows.Shapes.Line
-        {
-            X1 = Math.Max(0, pageOrigin.X),
-            X2 = Math.Min(canvasWidth, pageRight),
-            Y1 = 23.5,
-            Y2 = 23.5,
-            Stroke = new SolidColorBrush(Color.FromRgb(112, 114, 118)),
-            StrokeThickness = 0.7,
-            IsHitTestVisible = false
-        };
-        HorizontalRulerCanvas.Children.Add(baseline);
-
-        var firstMillimeter = Math.Max(0, (int)Math.Ceiling(-pageOrigin.X / dipPerMm));
-        var lastMillimeter = Math.Min((int)Math.Floor(pageWidthMm), (int)Math.Ceiling((canvasWidth - pageOrigin.X) / dipPerMm));
-
-        for (var mm = firstMillimeter; mm <= lastMillimeter; mm++)
-        {
-            var x = pageOrigin.X + mm * dipPerMm;
-            var isMajor = mm % 10 == 0;
-            var isMedium = mm % 5 == 0;
-            var tickHeight = isMajor ? 13 : isMedium ? 8 : 4;
-            var tick = new System.Windows.Shapes.Line
+        // Draw a shared horizontal ruler across the entire visible spread.
+        // The horizontal coordinate origin is the left edge of the left-hand page.
+        var visiblePages = _pageViews.Values
+            .Select(view => new
             {
-                X1 = x,
-                X2 = x,
-                Y1 = 23,
-                Y2 = 23 - tickHeight,
-                Stroke = isMajor
-                    ? new SolidColorBrush(Color.FromRgb(224, 181, 112))
-                    : new SolidColorBrush(Color.FromRgb(145, 147, 151)),
-                StrokeThickness = isMajor ? 1.0 : 0.65,
+                Surface = view.Surface,
+                Origin = view.Surface.TranslatePoint(new Point(0, 0), WorkspaceScrollViewer)
+            })
+            .OrderBy(view => view.Origin.X)
+            .ToList();
+
+        foreach (var page in visiblePages)
+        {
+            var pageLeft = page.Origin.X;
+            var pageRight = pageLeft + pageWidthMm * dipPerMm;
+            var visibleLeft = Math.Max(0, pageLeft);
+            var visibleRight = Math.Min(canvasWidth, pageRight);
+            if (visibleRight <= visibleLeft)
+                continue;
+
+            HorizontalRulerCanvas.Children.Add(new System.Windows.Shapes.Line
+            {
+                X1 = visibleLeft,
+                X2 = visibleRight,
+                Y1 = 23.5,
+                Y2 = 23.5,
+                Stroke = new SolidColorBrush(Color.FromRgb(112, 114, 118)),
+                StrokeThickness = 0.7,
                 IsHitTestVisible = false
-            };
-            HorizontalRulerCanvas.Children.Add(tick);
+            });
 
-            if (isMajor)
+            var firstMillimeter = Math.Max(0, (int)Math.Ceiling((visibleLeft - pageLeft) / dipPerMm));
+            var lastMillimeter = Math.Min((int)Math.Floor(pageWidthMm), (int)Math.Floor((visibleRight - pageLeft) / dipPerMm));
+
+            for (var mm = firstMillimeter; mm <= lastMillimeter; mm++)
             {
-                var label = new TextBlock
+                var x = pageLeft + mm * dipPerMm;
+                var isMajor = mm % 10 == 0;
+                var isMedium = mm % 5 == 0;
+                var tickHeight = isMajor ? 13 : isMedium ? 8 : 4;
+                HorizontalRulerCanvas.Children.Add(new System.Windows.Shapes.Line
                 {
-                    Text = mm.ToString(),
-                    FontSize = 9,
-                    Foreground = new SolidColorBrush(Color.FromRgb(205, 207, 210)),
+                    X1 = x,
+                    X2 = x,
+                    Y1 = 23,
+                    Y2 = 23 - tickHeight,
+                    Stroke = isMajor
+                        ? new SolidColorBrush(Color.FromRgb(224, 181, 112))
+                        : new SolidColorBrush(Color.FromRgb(145, 147, 151)),
+                    StrokeThickness = isMajor ? 1.0 : 0.65,
                     IsHitTestVisible = false
-                };
-                Canvas.SetLeft(label, x + 2);
-                Canvas.SetTop(label, 1);
-                HorizontalRulerCanvas.Children.Add(label);
+                });
+
+                if (isMajor)
+                {
+                    var label = new TextBlock
+                    {
+                        Text = mm.ToString(),
+                        FontSize = 9,
+                        Foreground = new SolidColorBrush(Color.FromRgb(205, 207, 210)),
+                        IsHitTestVisible = false
+                    };
+                    Canvas.SetLeft(label, x + 2);
+                    Canvas.SetTop(label, 1);
+                    HorizontalRulerCanvas.Children.Add(label);
+                }
             }
         }
 
@@ -173,7 +189,7 @@ public partial class MainWindow : Window
             IsHitTestVisible = false
         };
         Canvas.SetRight(unitLabel, 5);
-        Canvas.SetTop(unitLabel, 8);
+        Canvas.SetTop(unitLabel, 1);
         HorizontalRulerCanvas.Children.Add(unitLabel);
     }
 
