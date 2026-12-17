@@ -1,0 +1,3 @@
+[submodule "third_party/designcraft"]
+	path = third_party/designcraft
+	url = https://github.com/storytold/designcraft.git
