@@ -5,15 +5,16 @@ Status: Stage 1 complete; Stage 1.1 source audit documented; standalone applicat
 ## Decision
 
 CHOTAM is moving to a Rust-native desktop publishing foundation based on
-[storytold/designcraft](https://github.com/storytold/designcraft). The upstream
+[your maintained fork of DesignCraft](https://github.com/itzkovitzshlomo/designcraft). The upstream
 project is included as a Git submodule at `third_party/designcraft`, pinned to:
 
-- Repository: https://github.com/storytold/designcraft
+- Fork: https://github.com/itzkovitzshlomo/designcraft
+- Fork working branch: `chotam/productization` (created from the pinned baseline; CHOTAM-specific changes belong here, not on the fork's `main`).
+- Original upstream: https://github.com/storytold/designcraft
 - Commit: `6c5727d6499fdd4fd81f3db07cb0da038f302c87`
 - Upstream licenses: MIT OR Apache-2.0 (retain the upstream license and notice files).
 
-The submodule pin makes the source reproducible and keeps the upstream history and
-attribution intact. It does not copy or modify upstream files.
+The submodule now resolves through the user-owned fork, while retaining the exact upstream commit and history. The fork's `main` remains untouched; CHOTAM productization work is isolated on `chotam/productization`. The CHOTAM repository still consumes the submodule at the pinned commit until that productization branch has actual changes.
 
 ## Product direction
 
@@ -79,7 +80,9 @@ application identity surfaces are listed in
   comparison. It is not the chosen architecture.
 - No claim is made yet that the CHOTAM-branded application builds or that its
   end-to-end holy-book workflows have been validated.
-- A normal clone must initialize submodules:
+- The fork has been verified to contain the exact pinned commit as its `main` HEAD. A separate `chotam/productization` branch has been created from that commit for controlled CHOTAM changes. No source files have yet been copied out of the submodule, and no GitHub Actions workflow was started by this fork connection.
+
+A normal clone must initialize submodules:
   `git clone --recurse-submodules <CHOTAM-repository-url>`
   or run `git submodule update --init --recursive` after cloning.
 
