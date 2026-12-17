@@ -129,7 +129,12 @@ public partial class MainWindow : Window
 
     private void AddPageGuides()
     {
-        var contentWidth = _document.PageWidth - _document.MarginInside - _document.MarginOutside;
+        var isRightHandPage = _activePage.Number % 2 == 1;
+        var leftMargin = _document.FacingPages && !isRightHandPage
+            ? _document.MarginOutside : _document.MarginInside;
+        var rightMargin = _document.FacingPages && !isRightHandPage
+            ? _document.MarginInside : _document.MarginOutside;
+        var contentWidth = _document.PageWidth - leftMargin - rightMargin;
         var contentHeight = _document.PageHeight - _document.MarginTop - _document.MarginBottom;
         var guideBrush = new SolidColorBrush(Color.FromRgb(220, 80, 150));
         var marginGuide = new Rectangle
@@ -141,14 +146,14 @@ public partial class MainWindow : Window
             StrokeDashArray = new DoubleCollection { 3, 3 },
             IsHitTestVisible = false
         };
-        Canvas.SetLeft(marginGuide, _document.MarginInside);
+        Canvas.SetLeft(marginGuide, leftMargin);
         Canvas.SetTop(marginGuide, _document.MarginTop);
         PageCanvas.Children.Add(marginGuide);
 
         var columnWidth = (contentWidth - (_document.Columns - 1) * _document.ColumnGutter) / _document.Columns;
         for (var i = 1; i < _document.Columns; i++)
         {
-            var x = _document.MarginInside + i * columnWidth + (i - 1) * _document.ColumnGutter
+            var x = leftMargin + i * columnWidth + (i - 1) * _document.ColumnGutter
                 + _document.ColumnGutter / 2;
             var separator = new Line
             {
@@ -491,6 +496,7 @@ public partial class MainWindow : Window
         _document.MarginInside = dialog.MarginInside;
         _document.MarginOutside = dialog.MarginOutside;
         _document.Columns = dialog.Columns;
+        _document.FacingPages = dialog.FacingPages;
         _document.ColumnGutter = dialog.ColumnGutter;
 
         DocumentFileService.ValidateLayout(_document);
