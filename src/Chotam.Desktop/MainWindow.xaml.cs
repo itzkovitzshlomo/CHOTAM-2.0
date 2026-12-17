@@ -52,8 +52,8 @@ public partial class MainWindow : Window
         _activePage = _document.Pages[0];
         Loaded += (_, _) =>
         {
-            AddPageGuides();
             RefreshPageList();
+            SelectPage(_activePage);
             DrawHorizontalRuler();
             DrawVerticalRuler();
         };
@@ -796,6 +796,8 @@ public partial class MainWindow : Window
         _frameOwners.Clear();
         _pageViews.Clear();
         SpreadHost.Children.Clear();
+        SpreadHost.Width = _document.PageWidth * 2 + 96;
+        SpreadHost.Height = _document.PageHeight + 70;
 
         // Hebrew books open from the right: odd page on the right, following even page on the left.
         var firstIndex = ((page.Number - 1) / 2) * 2;
