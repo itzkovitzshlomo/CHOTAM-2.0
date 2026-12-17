@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private Point _movePointerStart;
     private double _frameStartX;
     private double _frameStartY;
+    private GridLength _dockExpandedWidth = new(290);
 
     public MainWindow()
     {
@@ -298,6 +299,26 @@ public partial class MainWindow : Window
         var page = _document.AddPage();
         PageCounterText.Text = $"עמוד 1 מתוך {_document.Pages.Count}";
         SetStatus($"נוסף עמוד {page.Number} למודל המסמך. הצגת עמודים נוספים על המשטח תתווסף בשלב הבא.");
+    }
+
+
+    private void ToggleDock_Click(object sender, RoutedEventArgs e)
+    {
+        if (RightDock.Visibility == Visibility.Visible)
+        {
+            _dockExpandedWidth = RightDockColumn.Width;
+            RightDock.Visibility = Visibility.Collapsed;
+            RightDockColumn.Width = new GridLength(0);
+            DockSplitter.Visibility = Visibility.Collapsed;
+            SetStatus("חלוניות הצד הוסתרו.");
+        }
+        else
+        {
+            RightDockColumn.Width = _dockExpandedWidth.Value > 0 ? _dockExpandedWidth : new GridLength(290);
+            RightDock.Visibility = Visibility.Visible;
+            DockSplitter.Visibility = Visibility.Visible;
+            SetStatus("חלוניות הצד הוצגו.");
+        }
     }
 
     private void ParagraphStyles_Click(object sender, RoutedEventArgs e) => DockTabs.SelectedIndex = 2;
