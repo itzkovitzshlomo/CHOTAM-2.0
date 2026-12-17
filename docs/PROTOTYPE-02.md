@@ -1,27 +1,23 @@
-# Prototype 02 — Interactive Text Frames
+# Prototype 02 — Native document persistence
 
-**Status:** Implemented in source; latest Windows CI validation pending.
+## Included
 
-## Added behavior
-
-- The page canvas overlays the sample page.
-- The Text and Text Frame tools activate a crosshair cursor.
-- Dragging on the page creates a text frame.
-- A created frame is an editable WPF text box with right-to-left direction and right alignment.
-- The Selection tool makes existing frames read-only so they can be selected and dragged.
-- The Delete key removes the selected frame.
-- Keyboard shortcuts: V selects the Selection tool; T activates the Text Frame tool.
-- Frame geometry and text are recorded in the initial in-memory document model.
-- Add Page creates a page object and updates the page counter.
+- Versioned CHOTAM document format (JSON payload, UTF-8).
+- Save and Save As through the Windows file dialogs.
+- Open existing CHOTAM documents.
+- Persist document identity, name, page dimensions, page records, text-frame geometry, and text content.
+- Rebuild the first page's text-frame controls when a document is opened.
+- Basic input validation for file signature, format version, page dimensions, and empty documents.
+- Save writes to a temporary file and then replaces the destination to reduce the chance of leaving a partially written document.
 
 ## Current limitations
 
-- The page view still displays one physical page; additional pages exist only in the in-memory model.
-- Frames do not yet thread text, support paragraph/character styles, or persist to disk.
-- The sample text remains a visual placeholder.
-- Undo/redo, file open/save, and PDF export are not implemented.
-- The right-side panels are tabbed placeholders, not draggable docking panels.
+- This is an early versioned file format, not yet a frozen compatibility contract.
+- Only the first page is currently rendered in the workspace. Other page records are retained in the document model and file.
+- Text frames are stored as plain text and rectangular geometry. Paragraph/character styles, linked text flow, master pages, assets, and typography settings are not yet serialized.
+- The UI currently exposes only the initial page's text frames.
+- No autosave, recovery journal, or migration framework exists yet.
 
 ## Validation
 
-A Windows GitHub Actions build is running for the current implementation. Treat this prototype as build-verified only after the latest workflow run succeeds.
+The Windows GitHub Actions workflow compiles the WPF application. Runtime testing of open/save behavior still needs to be performed on a Windows desktop, including round-trip tests with Hebrew text, line breaks, and multiple frames.
