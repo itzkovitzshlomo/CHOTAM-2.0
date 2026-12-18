@@ -51,11 +51,18 @@ remaining verification work.
   not fully equivalent to InDesign. In particular, imported paragraphs without an
   explicit Composer setting default to non-World-Ready behavior. List numbering and
   other compatibility details also have documented gaps.
-- RTL story direction and table direction are implemented, including RTL story flow
-  and span-column bounds. However, the localization parity document explicitly lists
-  **multi-column RTL as open work (#100)**. These are different levels of support:
-  an RTL story direction setting does not prove that all multi-column RTL composition
-  works correctly.
+- **Story-level RTL column progression is implemented.** The composer reverses
+  the physical column sequence for horizontal stories whose `Story.direction` is
+  `RightToLeft` (`frame_columns_and_text` in `crates/compose/src/lib.rs`), and the
+  regression test `arabic_story_direction_flows_right_column_first` verifies that the
+  right column is filled first. The CHOTAM 17 × 24 cm Hebrew-book preset sets its
+  primary story to RTL. This direction is deliberately independent of paragraph bidi:
+  a new standalone story defaults to LTR until its Story Column Direction is changed.
+  The Story panel now exposes that control when selected text contains Hebrew/Arabic,
+  even if the current story direction is still LTR and the interface is English.
+  The older upstream issue #100 therefore overstates the remaining multi-column gap;
+  its RTL list-bullet defect remains a separate open problem. RTL table placement has
+  its own logical-index/geometry regression test, but still needs visual/PDF proofing.
 - A Hebrew UI catalog and RTL interface-language flag exist in source. This does not
   establish complete translation coverage or correct RTL geometry across every UI surface;
   untranslated strings are explicitly allowed to fall back to English.
@@ -112,9 +119,10 @@ CHOTAM's Hebrew text engine.
 
 Four qualifications are especially important: the correct World-Ready composer and
 paragraph direction must be applied to Hebrew text (they are not guaranteed by a
-default imported paragraph); multi-column RTL remains a documented upstream gap;
-a substantial Hebrew UI catalog exists but its coverage and visual completeness have
-not yet been measured; and generic RTL support is not equivalent to complete professional
-typesetting for Hebrew holy books. CHOTAM must preserve upstream behavior, close the multi-column RTL
-gap, verify niqqud/ta'amim with its fonts, and implement its specific book compositions
+default imported paragraph); story-level RTL column progression requires the Story
+Column Direction to be RTL and is independent of paragraph bidi, while the RTL list
+bullet defect remains open; a substantial Hebrew UI catalog exists but its coverage
+and visual completeness have not yet been measured; and generic RTL support is not
+equivalent to complete professional typesetting for Hebrew holy books. CHOTAM must
+verify niqqud/ta'amim with its fonts and implement its specific book compositions
 before declaring production readiness.
