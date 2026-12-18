@@ -24,10 +24,12 @@ or branding.
 
 ## Current migration status
 
-The branch `integration/designcraft-rust-base` pins DesignCraft at upstream commit
-`6c5727d6499fdd4fd81f3db07cb0da038f302c87` as a Git submodule under
-`third_party/designcraft`. The source audit confirms that the baseline contains
-Hebrew-aware RTL composition, mixed-script handling, and bidi-aware PDF text selection.
+The branch `integration/designcraft-rust-base` integrates the CHOTAM fork of DesignCraft
+from [`itzkovitzshlomo/designcraft`](https://github.com/itzkovitzshlomo/designcraft),
+branch `chotam/productization`, as the Git submodule under `third_party/designcraft`.
+The submodule is pinned to a specific commit so builds remain reproducible. The current
+integration includes Hebrew-aware RTL composition, mixed-script handling, and bidi-aware
+PDF text selection, with CHOTAM-specific paragraph roles and Hebrew book defaults.
 See [the migration record](docs/MIGRATION-DESIGNCRAFT.md) and
 [the Hebrew typesetting audit](docs/HEBREW-TYPESETTING-AUDIT.md).
 
