@@ -1,0 +1,99 @@
+name: Build CHOTAM Windows EXE
+
+on:
+  push:
+    branches:
+      - integration/designcraft-rust-base
+    paths:
+      - ".github/workflows/build-windows-exe.yml"
+      - "third_party/designcraft"
+      - ".gitmodules"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chotam-windows-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows x64 desktop executable
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Check out CHOTAM and the pinned DesignCraft submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Rust 1.95
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.95.0
+
+      - name: Cache Rust dependencies and build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            third_party/designcraft -> target
+          cache-on-failure: true
+
+      - name: Build the native Windows desktop app
+        shell: pwsh
+        run: cargo build --locked --release --manifest-path third_party/designcraft/Cargo.toml --package designcraft
+
+      - name: Package the EXE as a portable preview
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "third_party/designcraft/target/release/designcraft.exe"
+          if (-not (Test-Path $exe -PathType Leaf)) {
+            throw "Build completed but the expected executable was not found: $exe"
+          }
+
+          $out = "dist/CHOTAM-Rust-Desktop-Preview-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item $exe "$out/designcraft.exe"
+          Copy-Item "third_party/designcraft/LICENSE-MIT" "$out/LICENSE-MIT"
+          Copy-Item "third_party/designcraft/LICENSE-APACHE" "$out/LICENSE-APACHE"
+          Copy-Item "third_party/designcraft/NOTICE" "$out/NOTICE"
+          Set-Content -Path "$out/portable.txt" -Value "Portable mode" -Encoding utf8
+
+          $sha = $env:GITHUB_SHA
+          $readme = @"
+          CHOTAM — Windows x64 desktop engine preview
+
+          Build commit: $sha
+          Branch: integration/designcraft-rust-base
+
+          This is the current DesignCraft-based desktop foundation integrated into CHOTAM.
+          It is a runnable engine preview, not yet the finished CHOTAM-branded application.
+          The window and executable retain the upstream DesignCraft identity at this stage.
+
+          To run:
+          1. Extract this folder to a writable location.
+          2. Double-click designcraft.exe.
+
+          portable.txt asks the application to keep its settings and recovery data in a
+          DesignCraftData folder beside the executable. If that folder cannot be written,
+          the application falls back to the current Windows user's application-data folder.
+
+          This is an unsigned development build. Windows SmartScreen may display a warning.
+          MIT and Apache-2.0 license texts and third-party notices are included in this folder.
+          "@
+          Set-Content -Path "$out/README.txt" -Value $readme -Encoding utf8
+
+          Get-FileHash "$out/designcraft.exe" -Algorithm SHA256 | Format-List
+
+      - name: Upload the Windows EXE package
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHOTAM-Rust-Desktop-Preview-Windows-x64-${{ github.run_number }}
+          path: dist/CHOTAM-Rust-Desktop-Preview-Windows-x64/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
