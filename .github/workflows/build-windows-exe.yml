@@ -1,5 +1,6 @@
 name: Build CHOTAM Windows EXE
 # Rebuilds the pinned native desktop preview after CHOTAM UI-surface changes.
+# Product command filtering is compiled from the pinned DesignCraft submodule.
 
 on:
   push:
