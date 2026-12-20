@@ -1,4 +1,5 @@
 name: Build CHOTAM Windows EXE
+# Rebuilds the pinned native desktop preview after CHOTAM UI-surface changes.
 
 on:
   push:
