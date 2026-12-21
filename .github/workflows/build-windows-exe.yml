@@ -52,9 +52,13 @@ jobs:
           Write-Output "CHOTAM commit: $(git rev-parse HEAD)"
           Write-Output "DesignCraft commit: $(git -C third_party/designcraft rev-parse HEAD)"
 
+      - name: Isolate deep IDML nesting regression test
+        shell: pwsh
+        run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml --package designcraft-idml deep_nesting_is_dropped_with_a_warning_instead_of_overflowing_the_stack -- --nocapture
+
       - name: Run Hebrew book and IDML regression tests
         shell: pwsh
-        run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml --package designcraft-idml
+        run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml --package designcraft-idml -- --nocapture
 
       - name: Build the native Windows desktop app
         shell: pwsh
