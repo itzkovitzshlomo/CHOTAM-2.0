@@ -51,10 +51,14 @@ Implemented in source:
 - Packaged executable is named `Tzura.exe`; the underlying Cargo build target remains `designcraft.exe` for now.
 - Stable `--version` output identifies צורה.
 - Default settings paths and portable data folder have been moved to Tzura-owned locations.
+- The in-app title-bar, native window/taskbar, and Windows executable icons use an original Tzura book/page symbol. The Windows resource icon is stored as `assets/app-icon/tzura.ico`; the native UI draws the same mark from source code.
+- About dialog, start screen, project links and update-dialog titles use Tzura naming.
+- Project and issue links target the Tzura repository, not the upstream DesignCraft repository.
+- The application accent and selected-row colours use the ink-and-brass Tzura palette in the supported brightness modes.
+- The update checker is configured against the Tzura repository and no longer checks upstream DesignCraft releases.
 - The Windows preview artifact and launch instructions use Tzura naming.
 
 Not yet complete or verified:
-- The in-app title-bar, native window/taskbar, and Windows executable icons now use an original Tzura book/page symbol. The Windows resource icon is stored as `assets/app-icon/tzura.ico`; the native UI draws the same mark from source code.
 - The Windows installer/WiX project still contains upstream product and publisher identifiers.
 - Some internal environment variables, CLI/package names, log filenames, and source comments still contain DesignCraft identifiers.
 - The Tzura repository is currently private and has no published Tzura release feed; automatic update checks therefore cannot yet deliver updates. This is preferable to accidentally offering upstream DesignCraft releases.
