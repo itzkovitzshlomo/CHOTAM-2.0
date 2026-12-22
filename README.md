@@ -13,8 +13,9 @@ or branding.
 
 ## Technology direction
 
-- **Application and typesetting foundation:** Rust-native desktop publishing, based on
-  the pinned [DesignCraft](https://github.com/storytold/designcraft) Rust project.
+- **Application and typesetting foundation:** Rust-native desktop publishing, based on a
+  Tzura-maintained fork of the upstream DesignCraft Rust codebase. DesignCraft is a source
+  dependency, not the customer-facing product name.
 - **Desktop UI foundation:** native egui/eframe; no Electron, Tauri, or browser webview.
 - **Primary target:** Windows desktop.
 - **Offline-first:** core editing and publishing must work offline after installation;
@@ -33,7 +34,7 @@ See [the migration record](docs/MIGRATION-DESIGNCRAFT.md) and
 
 **This is an integration baseline, not yet a finished Tzura release.** The source is
 currently pinned as a submodule; it has not yet been converted into a self-contained
-Tzura source tree. final typographic wordmark and installer identity, native project workflows, holy-book
+Tzura source tree. Final typographic wordmark and installer identity, native project workflows, holy-book
 templates, offline dependency packaging, and a verified Windows release remain outstanding.
 
 ## Build baseline
