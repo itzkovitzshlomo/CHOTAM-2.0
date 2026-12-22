@@ -78,7 +78,24 @@ jobs:
           # Keep release optimizations but disable ThinLTO for a much faster first Windows preview link.
           CARGO_PROFILE_RELEASE_LTO: "false"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "256"
-        run: cargo build --locked --release --manifest-path third_party/designcraft/Cargo.toml --package designcraft
+        run: cargo build --locked --release --manifest-path third_party/designcraft/Cargo.toml --package designcraft --package designcraft-cli
+
+      - name: Install WiX 5.0.2 for the Tzura installer
+        if: always()
+        shell: pwsh
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'tzura-wix'
+          dotnet tool install --tool-path $tools wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+          $tools >> $env:GITHUB_PATH
+
+      - name: Build Tzura MSI and portable CLI package
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & pwsh -NoProfile -ExecutionPolicy Bypass -File third_party/designcraft/packaging/windows/package.ps1 -Arch x64 -SkipBuild
+          if ($LASTEXITCODE -ne 0) { throw "Tzura Windows packaging failed: $LASTEXITCODE" }
 
       - name: Package the EXE as a portable preview
         if: always()
@@ -123,6 +140,18 @@ jobs:
           Set-Content -Path "$out/README.txt" -Value $readme -Encoding utf8
 
           Get-FileHash "$out/Tzura.exe" -Algorithm SHA256 | Format-List
+
+      - name: Upload the Tzura installer and portable package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tzura-Windows-x64-Installer-${{ github.run_number }}
+          path: |
+            third_party/designcraft/dist/release/tzura-*-windows-x64.msi
+            third_party/designcraft/dist/release/tzura-*-windows-x64-portable.zip
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
 
       - name: Upload the Windows EXE package
         if: always()
