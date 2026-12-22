@@ -90,7 +90,7 @@ jobs:
             throw "Build completed but the expected executable was not found: $exe"
           }
 
-          $out = "dist/CHOTAM-Rust-Desktop-Preview-Windows-x64"
+          $out = "dist/Tzura-Windows-x64"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           Copy-Item $exe "$out/Tzura.exe"
           Copy-Item "third_party/designcraft/LICENSE-MIT" "$out/LICENSE-MIT"
@@ -107,14 +107,14 @@ jobs:
 
           This is the Tzura desktop application build.
           The executable is branded Tzura; some internal source and dependency identifiers retain their upstream names.
-          The window and executable retain the upstream DesignCraft identity at this stage.
+          The app title, Windows product metadata and packaged executable name identify Tzura.
 
           To run:
           1. Extract this folder to a writable location.
-          2. Double-click designcraft.exe.
+          2. Double-click Tzura.exe.
 
           portable.txt asks the application to keep its settings and recovery data in a
-          DesignCraftData folder beside the executable. If that folder cannot be written,
+          TzuraData folder beside the executable. If that folder cannot be written,
           the application falls back to the current Windows user's application-data folder.
 
           This is an unsigned development build. Windows SmartScreen may display a warning.
@@ -122,13 +122,13 @@ jobs:
           "@
           Set-Content -Path "$out/README.txt" -Value $readme -Encoding utf8
 
-          Get-FileHash "$out/designcraft.exe" -Algorithm SHA256 | Format-List
+          Get-FileHash "$out/Tzura.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload the Windows EXE package
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CHOTAM-Rust-Desktop-Preview-Windows-x64-${{ github.run_number }}
+          name: Tzura-Windows-x64-${{ github.run_number }}
           path: dist/CHOTAM-Rust-Desktop-Preview-Windows-x64/
           if-no-files-found: error
           retention-days: 30
