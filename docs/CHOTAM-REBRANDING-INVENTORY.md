@@ -26,7 +26,7 @@ icon, logo, colors, and product copy must be original.
 | Cargo application package | `apps/designcraft/Cargo.toml`, package `designcraft`, default run `designcraft` | Rename app package/binary to `chotam` only after the first reproducible baseline build; update all packaging references together. |
 | Windows executable resources | `apps/designcraft/build.rs` | Replace ProductName, FileDescription, CompanyName, OriginalFilename, InternalName, copyright metadata and icon with CHOTAM-owned values. |
 | Windows installer | `packaging/windows/designcraft.wxs`, `packaging/windows/install-policy.wxi`, related packaging scripts | Replace MSI product identity, executable names, publisher, install directories, registry keys, file associations, shortcuts, upgrade codes and displayed strings. Keep CHOTAM install paths distinct from DesignCraft. |
-| App icon | `assets/app-icon/designcraft.*`, nightly variants and provenance | Create original CHOTAM icon assets; do not reuse or recolor the upstream ArtCraft marks. Preserve licenses for any retained non-brand assets. |
+| App icon | `assets/app-icon/tzura.ico` and source-generated title-bar/taskbar mark | Original Tzura icon is now integrated into the app bar, native window/taskbar and Windows executable resource. Keep the old upstream icon files only as third-party source assets; do not ship them as Tzura artwork. |
 | In-app application mark | `crates/ui-egui/src/chrome/app_bar.rs` | Replace the app mark with original CHOTAM artwork; check accessible name and title-bar behavior. |
 | Window identity and saved geometry | `apps/designcraft/src/window.rs` | Inspect title, persistence keys, and platform-specific window identity; move settings to CHOTAM-owned paths without losing isolation guarantees. |
 | Config and recovery paths | `DESIGNCRAFT_CONFIG_DIR`, documented in `docs/control-protocol.md`; profile and launch code under `apps/designcraft/src/` | Introduce CHOTAM-specific environment/config identifiers and directories. Preserve explicit-root and path-sandbox protections; do not accidentally read or overwrite DesignCraft user data. |
@@ -75,8 +75,8 @@ The product name is now **צורה (Tzura)**. Initial source changes have been c
 - Default settings paths and portable data folder use Tzura names.
 - The Windows build workflow and release folder use Tzura naming.
 
-The current title-bar and executable icon assets are **not yet replaced** and still use
-upstream DesignCraft artwork. The WiX installer, some environment variables, internal
+The title-bar, native window/taskbar and executable icon have been replaced with an
+original Tzura book/page mark. The WiX installer, some environment variables, internal
 crate/CLI/log identifiers, and source comments also remain to be rebranded. No clean
 Windows build or runtime test has yet verified these identity changes. See
 [`TZURA-BRAND-IDENTITY.md`](TZURA-BRAND-IDENTITY.md) for the current acceptance checklist.
