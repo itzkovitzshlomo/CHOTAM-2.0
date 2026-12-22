@@ -33,7 +33,7 @@ See [the migration record](docs/MIGRATION-DESIGNCRAFT.md) and
 
 **This is an integration baseline, not yet a finished Tzura release.** The source is
 currently pinned as a submodule; it has not yet been converted into a self-contained
-Tzura source tree. Original Tzura logo/icon assets, native project workflows, holy-book
+Tzura source tree. Windows taskbar/executable icon assets, native project workflows, holy-book
 templates, offline dependency packaging, and a verified Windows release remain outstanding.
 
 ## Build baseline
