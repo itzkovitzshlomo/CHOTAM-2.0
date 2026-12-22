@@ -63,8 +63,20 @@ icon, logo, colors, and product copy must be original.
 - Hebrew UI translation is real localized content, not merely right-to-left text direction.
 - All identity and path changes have automated tests or packaging checks.
 
-## Status
+## Status — superseded by Tzura brand implementation
 
-No rebranding code changes have been made yet. This document records the verified
-surfaces and the order in which they should be changed after the Rust baseline build
-is confirmed.
+The product name is now **צורה (Tzura)**. Initial source changes have been committed:
+
+- Stable app name and internal title bar now display צורה.
+- Stable OS app ID is `com.tzura.typesetter`.
+- Windows PE ProductName, FileDescription, CompanyName, OriginalFilename and InternalName identify Tzura.
+- The packaged executable is named `Tzura.exe` (the Cargo build target remains `designcraft.exe`).
+- Stable version output identifies צורה.
+- Default settings paths and portable data folder use Tzura names.
+- The Windows build workflow and release folder use Tzura naming.
+
+The current title-bar and executable icon assets are **not yet replaced** and still use
+upstream DesignCraft artwork. The WiX installer, some environment variables, internal
+crate/CLI/log identifiers, and source comments also remain to be rebranded. No clean
+Windows build or runtime test has yet verified these identity changes. See
+[`TZURA-BRAND-IDENTITY.md`](TZURA-BRAND-IDENTITY.md) for the current acceptance checklist.
