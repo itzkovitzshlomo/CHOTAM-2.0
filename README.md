@@ -24,19 +24,17 @@ or branding.
 
 ## Current migration status
 
-The branch `integration/designcraft-rust-base` integrates the CHOTAM fork of DesignCraft
-from [`itzkovitzshlomo/designcraft`](https://github.com/itzkovitzshlomo/designcraft),
-branch `chotam/productization`, as the Git submodule under `third_party/designcraft`.
+The branch `integration/designcraft-rust-base` integrates the Tzura-maintained Rust desktop foundation from [`itzkovitzshlomo/designcraft`](https://github.com/itzkovitzshlomo/designcraft), branch `chotam/productization`, as the Git submodule under `third_party/designcraft`.
 The submodule is pinned to a specific commit so builds remain reproducible. The current
 integration includes Hebrew-aware RTL composition, mixed-script handling, and bidi-aware
-PDF text selection, with CHOTAM-specific paragraph roles and Hebrew book defaults.
+PDF text selection, with Hebrew paragraph roles and book defaults for Tzura.
 See [the migration record](docs/MIGRATION-DESIGNCRAFT.md) and
 [the Hebrew typesetting audit](docs/HEBREW-TYPESETTING-AUDIT.md).
 
-**This is an integration baseline, not a finished CHOTAM application.** The source is
+**This is an integration baseline, not yet a finished Tzura release.** The source is
 currently pinned as a submodule; it has not yet been converted into a self-contained
-CHOTAM source tree. final Tzura visual identity, native project workflows, holy-book templates,
-offline dependency packaging, and a verified Windows release remain outstanding.
+Tzura source tree. Original Tzura logo/icon assets, native project workflows, holy-book
+templates, offline dependency packaging, and a verified Windows release remain outstanding.
 
 ## Build baseline
 
@@ -48,15 +46,16 @@ cd CHOTAM-2.0
 git submodule update --init --recursive
 ```
 
-The upstream baseline requires Rust 1.95 or newer. Its desktop application can be
+The pinned Rust foundation requires Rust 1.95 or newer. Its desktop application can be
 built from the submodule with:
 
 ```sh
 cargo run --release --manifest-path third_party/designcraft/Cargo.toml -p designcraft
 ```
 
-This command launches the upstream DesignCraft application, not a CHOTAM-branded
-release. Do not treat it as proof that the CHOTAM migration is complete.
+This command builds the internal `designcraft` Cargo target. The Windows packaging step
+renames the distributed executable to `Tzura.exe`. Do not treat a successful compile as
+proof that the full Tzura rebranding or Windows release acceptance checks are complete.
 
 ## Brand identity
 
