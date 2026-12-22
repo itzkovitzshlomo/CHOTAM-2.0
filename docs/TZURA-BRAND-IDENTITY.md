@@ -54,10 +54,10 @@ Implemented in source:
 - The Windows preview artifact and launch instructions use Tzura naming.
 
 Not yet complete or verified:
-- The current embedded title-bar/app icon is still the upstream DesignCraft icon. It must be replaced with original Tzura artwork before public distribution.
+- The in-app title-bar mark is now a simple original Tzura book/page symbol drawn from source code. The Windows executable/taskbar icon assets still use the upstream DesignCraft artwork and must be replaced before public distribution.
 - The Windows installer/WiX project still contains upstream product and publisher identifiers.
 - Some internal environment variables, CLI/package names, log filenames, and source comments still contain DesignCraft identifiers.
-- No full Windows rebuild or runtime verification has yet confirmed the new title, PE metadata, app ID, or profile paths.
+- No full Windows rebuild or runtime verification has yet confirmed the new title-bar mark, PE metadata, app ID, or profile paths.
 - No signed installer or public release has been produced.
 
 ## Acceptance checklist
