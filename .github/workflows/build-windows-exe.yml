@@ -92,7 +92,7 @@ jobs:
 
           $out = "dist/CHOTAM-Rust-Desktop-Preview-Windows-x64"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          Copy-Item $exe "$out/designcraft.exe"
+          Copy-Item $exe "$out/Tzura.exe"
           Copy-Item "third_party/designcraft/LICENSE-MIT" "$out/LICENSE-MIT"
           Copy-Item "third_party/designcraft/LICENSE-APACHE" "$out/LICENSE-APACHE"
           Copy-Item "third_party/designcraft/NOTICE" "$out/NOTICE"
@@ -100,13 +100,13 @@ jobs:
 
           $sha = $env:GITHUB_SHA
           $readme = @"
-          CHOTAM — Windows x64 desktop engine preview
+          צורה — תוכנת עימוד ספרים (Windows x64)
 
           Build commit: $sha
           Branch: integration/designcraft-rust-base
 
-          This is the current DesignCraft-based desktop foundation integrated into CHOTAM.
-          It is a runnable engine preview, not yet the finished CHOTAM-branded application.
+          This is the Tzura desktop application build.
+          The executable is branded Tzura; some internal source and dependency identifiers retain their upstream names.
           The window and executable retain the upstream DesignCraft identity at this stage.
 
           To run:
