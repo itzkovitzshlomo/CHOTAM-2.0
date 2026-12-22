@@ -1,11 +1,11 @@
-# CHOTAM 2.0
+# צורה — תוכנת עימוד ספרים
 
 Independent Windows desktop publishing and typesetting software focused on professional
 Hebrew book production.
 
 ## Product direction
 
-CHOTAM is a standalone Windows desktop application for professional page layout and
+צורה (Tzura) is a standalone Windows desktop application for professional page layout and
 Hebrew/Judaica book production. The target workspace includes document tabs, contextual
 controls, tools, panels, rulers, spreads, pasteboard, and a central page canvas. The
 implementation is independent and does not use Adobe source code, proprietary assets,
@@ -35,7 +35,7 @@ See [the migration record](docs/MIGRATION-DESIGNCRAFT.md) and
 
 **This is an integration baseline, not a finished CHOTAM application.** The source is
 currently pinned as a submodule; it has not yet been converted into a self-contained
-CHOTAM source tree. CHOTAM branding, native project workflows, holy-book templates,
+CHOTAM source tree. final Tzura visual identity, native project workflows, holy-book templates,
 offline dependency packaging, and a verified Windows release remain outstanding.
 
 ## Build baseline
@@ -58,12 +58,17 @@ cargo run --release --manifest-path third_party/designcraft/Cargo.toml -p design
 This command launches the upstream DesignCraft application, not a CHOTAM-branded
 release. Do not treat it as proof that the CHOTAM migration is complete.
 
+## Brand identity
+
+The product name is **צורה (Tzura)**. The engineering repository and some internal crate identifiers still use the historical CHOTAM/DesignCraft names; these are not the product name. See [Tzura brand identity](docs/TZURA-BRAND-IDENTITY.md) for the identity rules and remaining asset work.
+
 ## Documentation
 
 - [Product requirements](docs/PRODUCT_SPEC.md)
 - [Migration record](docs/MIGRATION-DESIGNCRAFT.md)
 - [Hebrew typesetting audit](docs/HEBREW-TYPESETTING-AUDIT.md)
 - [Dependency and offline-readiness audit](docs/DESIGNCRAFT-DEPENDENCY-AUDIT.md)
+- [Tzura brand identity](docs/TZURA-BRAND-IDENTITY.md)
 - [CHOTAM rebranding inventory](docs/CHOTAM-REBRANDING-INVENTORY.md)
 - [Implementation roadmap](docs/ROADMAP.md)
 - [Original WPF UI platform decision (superseded)](docs/architecture/ADR-0001-ui-platform.md)
