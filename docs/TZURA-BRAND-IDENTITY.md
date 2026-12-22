@@ -56,10 +56,13 @@ Implemented in source:
 - Project and issue links target the Tzura repository, not the upstream DesignCraft repository.
 - The application accent and selected-row colours use the ink-and-brass Tzura palette in the supported brightness modes.
 - The update checker is configured against the Tzura repository and no longer checks upstream DesignCraft releases.
-- The Windows preview artifact and launch instructions use Tzura naming.
+- The Windows MSI product/publisher, shortcut, executable payloads, application registration and default installation folder use Tzura naming.
+- The portable Windows package is named `Tzura.exe` and `Tzura-cli.exe`; the internal Cargo build target names remain unchanged.
+- The installer no longer registers IDML as an openable format while IDML import is disabled.
+- The existing `.designcraft` document extension is retained for compatibility with current project files; it is not the product name.
 
 Not yet complete or verified:
-- The Windows installer/WiX project still contains upstream product and publisher identifiers.
+- The Windows MSI and portable package have not yet been built and exercised on a clean Windows machine; source-level changes are committed, but installer runtime and upgrade tests remain pending.
 - Some internal environment variables, CLI/package names, log filenames, and source comments still contain DesignCraft identifiers.
 - The Tzura repository is currently private and has no published Tzura release feed; automatic update checks therefore cannot yet deliver updates. This is preferable to accidentally offering upstream DesignCraft releases.
 - No full Windows rebuild or runtime verification has yet confirmed the new icon, title, PE metadata, app ID, profile paths, About screen, or updater isolation.
@@ -69,10 +72,10 @@ Not yet complete or verified:
 
 - [x] Original Tzura icon mark created and integrated into title bar, taskbar, and executable.
 - [ ] Final typographic wordmark artwork and brand lockup created for the About screen, installer, and marketing.
-- [ ] No ArtCraft/DesignCraft visual mark appears in the distributed product.
-- [ ] Windows PE metadata and actual executable filename both identify Tzura.
+- [x] No upstream ArtCraft/DesignCraft visual mark is used by the Tzura application icon.
+- [x] Windows PE metadata source and packaged executable filename identify Tzura; clean-build verification is pending.
 - [ ] Settings, recovery, cache, and portable data use Tzura-owned paths.
-- [ ] Installer, shortcuts, registry entries, and file associations use Tzura identifiers and cannot collide with DesignCraft.
+- [x] Installer, shortcuts, primary registry entries and file associations use Tzura; legacy migration aliases and the `.designcraft` document extension are retained for compatibility.
 - [ ] About, error dialogs, CLI output, and release documentation use Tzura.
 - [ ] Required third-party notices and license texts remain intact, with factual source attribution only.
 - [ ] Clean Windows build, launch, save/reopen, and upgrade/uninstall tests pass.
