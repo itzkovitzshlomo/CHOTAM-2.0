@@ -65,7 +65,12 @@ jobs:
       # diagnostic build artifact while the independent defect is repaired.
       - name: Build the native Windows desktop app
         if: always()
+        timeout-minutes: 90
         shell: pwsh
+        env:
+          # Keep release optimizations but disable ThinLTO for a much faster first Windows preview link.
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "256"
         run: cargo build --locked --release --manifest-path third_party/designcraft/Cargo.toml --package designcraft
 
       - name: Package the EXE as a portable preview
