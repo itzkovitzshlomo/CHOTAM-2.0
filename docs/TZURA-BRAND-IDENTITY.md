@@ -57,7 +57,8 @@ Not yet complete or verified:
 - The in-app title-bar, native window/taskbar, and Windows executable icons now use an original Tzura book/page symbol. The Windows resource icon is stored as `assets/app-icon/tzura.ico`; the native UI draws the same mark from source code.
 - The Windows installer/WiX project still contains upstream product and publisher identifiers.
 - Some internal environment variables, CLI/package names, log filenames, and source comments still contain DesignCraft identifiers.
-- No full Windows rebuild or runtime verification has yet confirmed the new icon, title, PE metadata, app ID, or profile paths.
+- The Tzura repository is currently private and has no published Tzura release feed; automatic update checks therefore cannot yet deliver updates. This is preferable to accidentally offering upstream DesignCraft releases.
+- No full Windows rebuild or runtime verification has yet confirmed the new icon, title, PE metadata, app ID, profile paths, About screen, or updater isolation.
 - No signed installer or public release has been produced.
 
 ## Acceptance checklist
