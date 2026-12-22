@@ -54,15 +54,16 @@ Implemented in source:
 - The Windows preview artifact and launch instructions use Tzura naming.
 
 Not yet complete or verified:
-- The in-app title-bar mark is now a simple original Tzura book/page symbol drawn from source code. The Windows executable/taskbar icon assets still use the upstream DesignCraft artwork and must be replaced before public distribution.
+- The in-app title-bar, native window/taskbar, and Windows executable icons now use an original Tzura book/page symbol. The Windows resource icon is stored as `assets/app-icon/tzura.ico`; the native UI draws the same mark from source code.
 - The Windows installer/WiX project still contains upstream product and publisher identifiers.
 - Some internal environment variables, CLI/package names, log filenames, and source comments still contain DesignCraft identifiers.
-- No full Windows rebuild or runtime verification has yet confirmed the new title-bar mark, PE metadata, app ID, or profile paths.
+- No full Windows rebuild or runtime verification has yet confirmed the new icon, title, PE metadata, app ID, or profile paths.
 - No signed installer or public release has been produced.
 
 ## Acceptance checklist
 
-- [ ] Original Tzura icon and wordmark created and integrated into title bar, taskbar, and executable.
+- [x] Original Tzura icon mark created and integrated into title bar, taskbar, and executable.
+- [ ] Final typographic wordmark artwork and brand lockup created for the About screen, installer, and marketing.
 - [ ] No ArtCraft/DesignCraft visual mark appears in the distributed product.
 - [ ] Windows PE metadata and actual executable filename both identify Tzura.
 - [ ] Settings, recovery, cache, and portable data use Tzura-owned paths.
