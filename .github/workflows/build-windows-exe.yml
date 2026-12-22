@@ -60,6 +60,13 @@ jobs:
         shell: pwsh
         run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml --package designcraft-doc --package designcraft-compose --package designcraft-pdf
 
+      # Preflight is a key print-safety feature: run its focused engine tests as
+      # part of the CHOTAM verification path, including overset, missing glyphs,
+      # linked graphics and print-resolution diagnostics.
+      - name: Run document preflight regression tests
+        shell: pwsh
+        run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml --package designcraft-engine preflight::
+
       # Build and publish the executable even when a regression test fails.
       # The test failure remains visible; it must not prevent collecting a
       # diagnostic build artifact while the independent defect is repaired.
