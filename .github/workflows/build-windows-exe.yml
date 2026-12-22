@@ -52,7 +52,7 @@ jobs:
           Write-Output "Tzura source commit: $(git rev-parse HEAD)"
           Write-Output "Pinned foundation commit: $(git -C third_party/designcraft rev-parse HEAD)"
 
-      # IDML import is temporarily disabled in CHOTAM. Do not execute the
+      # IDML import is temporarily disabled in the current Tzura scope. Do not execute the
       # legacy IDML parser suite here: its hostile GraphicLayer fixture currently
       # overflows the test thread stack and is outside the enabled product path.
       # Keep the active document, composition and PDF regression suites mandatory.
@@ -61,7 +61,7 @@ jobs:
         run: cargo test --locked --manifest-path third_party/designcraft/Cargo.toml --package designcraft-doc --package designcraft-compose --package designcraft-pdf
 
       # Preflight is a key print-safety feature: run its focused engine tests as
-      # part of the CHOTAM verification path, including overset, missing glyphs,
+      # part of the Tzura verification path, including overset, missing glyphs,
       # linked graphics and print-resolution diagnostics.
       - name: Run document preflight regression tests
         shell: pwsh
@@ -129,7 +129,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Tzura-Windows-x64-${{ github.run_number }}
-          path: dist/CHOTAM-Rust-Desktop-Preview-Windows-x64/
+          path: dist/Tzura-Windows-x64/
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
