@@ -1,6 +1,6 @@
-name: Build CHOTAM Windows EXE
-# Rebuilds the pinned native desktop preview after CHOTAM UI-surface changes.
-# Product command filtering is compiled from the pinned DesignCraft submodule.
+name: Build Tzura Windows EXE
+# Builds the Tzura-branded Windows desktop application from the pinned native foundation.
+# The historical submodule name is internal; the distributed product is Tzura.
 # This run verifies the filtered menus, Quick Apply, shortcut catalog, panels and tool rail.
 
 on:
@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 180
 
     steps:
-      - name: Check out CHOTAM and the pinned DesignCraft submodule
+      - name: Check out Tzura and its pinned desktop foundation
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -49,8 +49,8 @@ jobs:
       - name: Record exact source revisions
         shell: pwsh
         run: |
-          Write-Output "CHOTAM commit: $(git rev-parse HEAD)"
-          Write-Output "DesignCraft commit: $(git -C third_party/designcraft rev-parse HEAD)"
+          Write-Output "Tzura source commit: $(git rev-parse HEAD)"
+          Write-Output "Pinned foundation commit: $(git -C third_party/designcraft rev-parse HEAD)"
 
       # IDML import is temporarily disabled in CHOTAM. Do not execute the
       # legacy IDML parser suite here: its hostile GraphicLayer fixture currently
