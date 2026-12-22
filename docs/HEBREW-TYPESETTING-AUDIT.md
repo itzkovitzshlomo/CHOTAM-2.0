@@ -77,6 +77,31 @@ remaining verification work.
   flowing across columns) already exist. Those are CHOTAM product features to build
   and test, not capabilities to infer from generic RTL support.
 
+## Document preflight — source-confirmed, not yet production-verified
+
+The pinned DesignCraft engine already contains a document preflight command in
+`crates/engine/src/cmd/preflight.rs` (`preflight.run`). It is not necessary to
+reimplement a second generic preflight engine for CHOTAM. The source checks, among
+other things:
+
+- Overset text and stories without a text frame.
+- Missing fonts, missing glyphs, and unsupported typography settings.
+- Missing or modified linked graphics and low effective image resolution.
+- Empty text frames, RGB swatches in print documents, and white/[Paper] overprint.
+- Hyphenation requested for a language without patterns, and ruby/kenten that some
+  export formats do not preserve.
+- Optional total-ink-limit checking.
+
+The command returns structured issues with severity, kind, message, item, and page.
+This confirms an engine capability in source; it does **not** prove that the Preflight
+panel is complete, that every diagnostic is exposed clearly in the CHOTAM UI, or that
+the checks are correct for Hebrew book production.
+
+A focused `designcraft-engine` preflight test command has now been added to the CHOTAM
+Windows CI workflow. The next acceptance work is to run those tests, add Hebrew-specific
+fixtures for missing Hebrew glyphs/niqqud and overset stories, and manually verify that
+each issue can be located and corrected in the Windows interface.
+
 ## Required CHOTAM regression suite
 
 Create source-controlled fixtures and behavioral tests for:
