@@ -2,16 +2,11 @@ name: Build Tzura Windows EXE
 # Builds the Tzura-branded Windows desktop application from the pinned native foundation.
 # The historical submodule name is internal; the distributed product is Tzura.
 # This run verifies the filtered menus, Quick Apply, shortcut catalog, panels and tool rail.
+#
+# Deliberately manual-only: avoid consuming private-repository Actions minutes on every
+# branding/source push. Start a build only when explicitly requested from the Actions UI.
 
 on:
-  push:
-    branches:
-      - integration/designcraft-rust-base
-    paths:
-      - ".github/workflows/build-windows-exe.yml"
-      - "third_party/designcraft"
-      - ".gitmodules"
-      - "docs/HEBREW-TYPESETTING-AUDIT.md"
   workflow_dispatch:
 
 permissions:
