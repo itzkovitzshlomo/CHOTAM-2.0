@@ -1,3 +1,7 @@
+# Rust / Cargo
+/target/
+**/target/
+
 # .NET / Visual Studio
 [Bb]in/
 [Oo]bj/

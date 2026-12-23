@@ -1,55 +1,111 @@
-# CHOTAM 2.0 — Implementation Roadmap
+# CHOTAM 2.0 — Rust migration and implementation roadmap
 
-Current status: foundation and an early WPF workspace prototype are in place. Document/page persistence and basic page setup are implemented; zoom and fit-page controls are implemented in the current prototype; facing-page margin parity is implemented, but the C++20 core and production text layout are not yet implemented. A first facing-page spread workspace and horizontal/vertical millimeter rulers are now in the WPF prototype; visual alignment and interaction still require Windows validation.
+Current branch: `integration/designcraft-rust-base`.
 
-## Phase 0 — Repository and build foundation
+Current status: the DesignCraft Rust baseline is pinned as a Git submodule, the
+Hebrew/RTL source audit is documented, and project documentation now reflects the
+Rust-native direction. The application has not yet been converted into a standalone
+CHOTAM source tree or built as a CHOTAM-branded Windows release.
 
-Deliverables: product and architecture documents; Windows desktop project skeleton; native C++ core project skeleton; reproducible local build instructions; Windows CI build; no dependency on the previous Keter repository.
+## Stage 1 — Pin and audit the Rust foundation
 
-Acceptance: a clean checkout builds on a Windows runner; the desktop application opens in its own window; documentation does not claim unfinished features work.
+- [x] Pin `storytold/designcraft` at commit
+  `6c5727d6499fdd4fd81f3db07cb0da038f302c87`.
+- [x] Record the migration decision and upstream provenance.
+- [x] Audit Hebrew RTL, mixed-script shaping, and bidi-aware PDF selection.
+- [x] Record known RTL multi-column and holy-book-specific verification gaps.
+- [x] Record an initial manifest, lockfile, asset-attribution, and offline-readiness audit.
+- [ ] Complete the resolved transitive dependency/license inventory and verify a reproducible build.
 
-## Phase 1 — Adobe-style workspace shell
+Acceptance: the source revision is immutable and the known capabilities and gaps are
+documented without overstating readiness.
 
-Deliverables: application frame, menu bar, contextual control bar, document tabs, left tools panel, central pasteboard/canvas host, right panel dock area, status bar, zoom/page controls, dark theme, RTL-ready labels, keyboard focus and panel visibility behavior.
+## Stage 2 — Establish the CHOTAM Rust source tree
 
-Acceptance: workspace regions resize correctly; canvas receives remaining available space; panels can be shown and hidden; no clipping at common Windows display scaling settings.
+- [ ] Convert the pinned upstream source into a self-contained CHOTAM source tree.
+- [ ] Retain upstream commit provenance, license texts, NOTICE, and asset attributions.
+- [ ] Keep third-party code and assets with their required notices.
+- [ ] Remove upstream ArtCraft/DesignCraft marks from the distributed CHOTAM product.
+- [ ] Isolate the legacy WPF/C++ implementation; do not extend it.
 
-## Phase 2 — Document Core
+Acceptance: a clean clone of the CHOTAM repository contains all source needed for the
+Rust application, without requiring a separately initialized source submodule.
 
-Prototype status: initial C# document/page/frame models and versioned CHOTAM persistence exist. Physical page dimensions, margins and columns are stored. This is a UI prototype model, not yet the planned independent C++20 Document Core; unit-test coverage is still missing.
+## Stage 3 — CHOTAM identity and Windows desktop build
 
-Deliverables: document/page/spread/frame/story model; page size, margins and columns; stable IDs for document objects; command-based edit operations.
+- [ ] Rename the application identity, executable, window title, app ID, config paths,
+  file associations, icons, installer metadata, and user-facing product strings.
+- [ ] Retain internal crate names temporarily where renaming would add risk without
+  user-visible benefit; perform broad crate renaming only after the app builds.
+- [ ] Produce a native Windows desktop build.
+- [ ] Verify launch, window behavior, file open/save dialogs, clipboard, fonts, and
+  high-DPI behavior on Windows.
+- [ ] Ensure no upstream brand marks appear in the app or installer.
 
-Acceptance: unit tests cover object creation, geometry, and document invariants.
+Acceptance: a clean Windows build launches as CHOTAM and stores its settings and
+documents under CHOTAM-owned paths.
 
-## Phase 3 — Canvas and interaction
+## Stage 4 — Offline-first dependency and asset packaging
 
-Prototype status: a single-page WPF canvas, margin/column guides, frame selection/movement, zoom slider and fit-page command have been started. Facing-page margin parity, a first two-page spread workspace with independent page canvases, and a horizontal millimeter ruler spanning both visible page surfaces (with per-page zero origins), and a blank paper placeholder for an uncreated facing page have been implemented in the WPF prototype. The vertical ruler remains active-page based. Pan validation, tested coordinate transforms, robust resize behavior and configurable spread-level ruler origins remain outstanding.
+- [ ] Inventory Cargo registry dependencies, Git dependencies, build scripts, font
+  assets, codecs, and platform-specific dependencies.
+- [ ] Pin versions and revisions and review all dependency licenses.
+- [ ] Vendor or package the full dependency closure needed for Windows.
+- [ ] Document reproducible bootstrap and release-build commands.
+- [ ] Build and run with network access disabled.
 
-Deliverables: page and spread rendering; zoom, pan, rulers, guides, margins and selection overlays; select, move and resize frames.
+Acceptance: after installation, core editing, save/reopen, layout, and PDF export
+operate without network access. Optional AI features remain explicitly opt-in.
 
-Acceptance: rendering is deterministic and coordinate transforms are tested.
+## Stage 5 — Hebrew holy-book typography verification
 
-## Phase 4 — Text editing and typography
+- [ ] Build a version-controlled corpus for unvocalized Hebrew, niqqud, ta'amim,
+  punctuation, numerals, abbreviations, and mixed Hebrew/Latin.
+- [ ] Test logical text preservation, bidi visual ordering, shaping clusters, and
+  font fallback.
+- [ ] Test caret movement, selection, search, copy/paste, and PDF text extraction.
+- [ ] Test combining marks at line breaks, style boundaries, drop caps, and justification.
+- [ ] Test Hebrew paragraph direction, RTL stories, tables, and multi-column flow.
+- [ ] Verify print-accurate output at physical page sizes and margins.
 
-Deliverables: editable text frames; Hebrew RTL and mixed-direction paragraphs; font loading and shaping prototype; caret, selection and clipboard behavior.
+Acceptance: no silent source-text changes, reproducible line layout, and passing
+regression tests for the complete Hebrew corpus.
 
-Acceptance: test corpus includes Hebrew, English, punctuation, niqqud, and cantillation marks.
+## Stage 6 — CHOTAM-specific book composition
 
-## Phase 5 — Layout and pagination
+- [ ] Native templates for Hebrew books and common page sizes.
+- [ ] Source text with side and bottom commentary streams.
+- [ ] Configurable commentators and text hierarchy.
+- [ ] Long commentary continuation and multi-column/knee layouts.
+- [ ] Page numbering, Hebrew gematria, running headers, and from/to text.
+- [ ] Footnotes, indexes, tables of contents, and book projects.
+- [ ] Print preflight, bleed/margins, font checks, and searchable/selectable PDF export.
 
-Deliverables: line breaking and paragraph layout; threaded frames and overflow detection; columns, keep options and page flow.
+Acceptance: representative real-world book projects can be laid out, edited, saved,
+reopened, and exported without manual repair of the output.
 
-Acceptance: regression tests cover line breaks, pagination, and save/reopen stability.
+## Stage 7 — Release hardening
 
-## Phase 6 — Publishing features
+- [ ] Performance and memory profiling on long books.
+- [ ] Crash recovery, autosave, backup, and undo/redo verification.
+- [ ] Installer and clean-machine testing on supported Windows versions.
+- [ ] Accessibility and keyboard workflow checks.
+- [ ] Complete license, security, and supply-chain review.
+- [ ] Publish a release only after the acceptance gates above pass.
 
-Deliver in independently testable increments: styles and master pages; footnotes; multi-text streams, links and knees; tables and graphics; book projects and cross-references; preflight and PDF export.
+Acceptance: a reproducible CHOTAM Windows release with documented supported features
+and no claims for unimplemented behavior.
 
-## Phase 7 — Hardening and release
+## Superseded implementation history
 
-Deliverables: performance profiling; crash recovery and backup validation; installer and clean-machine testing; dependency licensing/security audit; user documentation.
+The earlier roadmap phases for WPF and C++20 describe the legacy prototype only.
+They are superseded by [ADR-0002: Rust-native application foundation](architecture/ADR-0002-rust-platform.md).
+The old source is retained temporarily for reference and recovery; it is not the
+implementation target.
 
-## Agent task rule
+## Work reporting rule
 
-Every implementation task must report files changed, behavior added, build/test commands run, actual test results, known limitations, and a focused commit. A phase is complete only when its acceptance criteria pass.
+For every implementation change, record the files changed, behavior added, build/test
+commands actually run, exact results, and known limitations. A stage is complete only
+when its acceptance criteria pass. Do not report a build or test as passed unless it
+was executed.

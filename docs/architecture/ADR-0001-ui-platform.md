@@ -1,17 +1,17 @@
 # ADR-0001: Windows UI Platform
 
-- Status: Initial direction accepted; prototype validation required.
+- Status: Superseded by [ADR-0002](ADR-0002-rust-platform.md) on 2026-12-17. Retained as historical context.
 - Date: 2026-12-16
 
 ## Context
 
 The product is a standalone Windows desktop publishing application. Qt 6 and Electron are explicitly excluded. The intended workspace is modeled on the Adobe InDesign interaction pattern: dense professional panels, contextual controls, document tabs, central canvas, dockable/floating panels, and detailed dialogs. A browser-hosted application is not an acceptable substitute.
 
-## Decision
+## Historical decision (no longer current)
 
-Use C# with WPF on modern .NET for the initial Windows desktop application shell.
-
-Keep the document model and typesetting engine in a separate C++20 native library. Communicate across a narrow, versioned interop boundary. Pagination and typography logic must not be implemented in WPF view code.
+The original prototype direction was C# with WPF on modern .NET and a separate C++20
+native library. This decision has been superseded. Do not extend this stack for new
+CHOTAM implementation work; see ADR-0002 for the accepted Rust-native direction.
 
 Docking will be selected after a prototype evaluates a maintained third-party component versus a small in-house docking layer.
 
